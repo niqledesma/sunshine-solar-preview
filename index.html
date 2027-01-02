@@ -176,6 +176,7 @@ document.getElementById('year').textContent=new Date().getFullYear();renderProdu
 const SS_SUPABASE_URL = 'https://wzmffjpelbduwjiwqwij.supabase.co';
 const SS_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fg3rjyWnlSGOsZrtySKn9w_z8GTLeaK';
 let ssClient = null, ssChatUser = null, ssConversation = null, ssChatChannel = null, ssCustomerPoll = null, ssCustomerName = '';
+let ssFallbackTimer=null,ssFallbackForMessageId=null;
 const SS_TURNSTILE_SITE_KEY = '0x4AAAAAAHNgmW6mYYCHgB3m';
 let ssTurnstileWidgetId = null, ssTurnstileToken = null, ssTurnstileWaitTimer = null, ssTurnstileWaitCount = 0;
 function ssChatStatus(message){const el=document.getElementById('ssChatStatus');if(el)el.textContent=message;}
@@ -229,6 +230,25 @@ async function ssInitChat(){
     return false;
   }
 }
+function ssClearFallback(){if(ssFallbackTimer){clearTimeout(ssFallbackTimer);ssFallbackTimer=null;}}
+function ssShowFacebookFallback(messageId){
+  const box=document.getElementById('ssChatMessages');
+  if(box.querySelector('[data-message-id="facebook-fallback-'+messageId+'"]'))return;
+  const wrap=document.createElement('div');wrap.className='ss-chat-message theirs';wrap.dataset.messageId='facebook-fallback-'+messageId;
+  const who=document.createElement('small');who.className='ss-chat-sender';who.textContent='Sunshine Solar';
+  const bubble=document.createElement('div');bubble.className='ss-chat-bubble';
+  bubble.appendChild(document.createTextNode("Sorry, our team hasn't replied yet. For faster assistance, please message us on Facebook: "));
+  const link=document.createElement('a');link.href='https://www.facebook.com/sunshinesolarpowerservices';link.textContent='Sunshine Solar on Facebook';link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='color:#075f9b;font-weight:800;text-decoration:underline';
+  bubble.appendChild(link);wrap.append(who,bubble);box.appendChild(wrap);box.scrollTop=box.scrollHeight;
+}
+function ssScheduleFacebookFallback(message){
+  if(!message||!message.id)return;
+  if(ssFallbackForMessageId===String(message.id))return;
+  ssClearFallback();ssFallbackForMessageId=String(message.id);
+  const elapsed=Date.now()-new Date(message.created_at).getTime();
+  const remaining=Math.max(0,300000-elapsed);
+  ssFallbackTimer=setTimeout(()=>ssShowFacebookFallback(message.id),remaining);
+}
 async function ssLoadMessages(){
   if(!ssConversation)return;
   const {data,error}=await ssClient.from('chat_messages').select('id,sender_id,body,created_at').eq('conversation_id',ssConversation).order('created_at',{ascending:true}).limit(200);
@@ -236,8 +256,13 @@ async function ssLoadMessages(){
   const box=document.getElementById('ssChatMessages');
   // Keep already-rendered bubbles in place. Polling/realtime updates only append
   // messages that are new, avoiding the repeated blank/loading flash.
-  if(data&&data.length){(data||[]).forEach(m=>ssAddBubble(m.body,m.sender_id===ssChatUser.id,m.id));}
-  else if(ssCustomerName){ssAddBubble('Hi '+ssCustomerName+'! Welcome to Sunshine Solar. How can we help you today?',false,'welcome-local');}
+  if(data&&data.length){
+    data.forEach(m=>ssAddBubble(m.body,m.sender_id===ssChatUser.id,m.id));
+    const latestCustomer=[...data].reverse().find(m=>m.sender_id===ssChatUser.id);
+    const latestStaff=[...data].reverse().find(m=>m.sender_id!==ssChatUser.id);
+    if(latestCustomer&&(!latestStaff||new Date(latestStaff.created_at).getTime()<new Date(latestCustomer.created_at).getTime()))ssScheduleFacebookFallback(latestCustomer);
+    else{ssClearFallback();ssFallbackForMessageId=null;}
+  }else if(ssCustomerName){ssAddBubble('Hi '+ssCustomerName+'! Welcome to Sunshine Solar. How can we help you today?',false,'welcome-local');}
 }
 async function ssOpenConversation(id){
   ssConversation=id;const panel=document.getElementById('ssChatPanel');panel.hidden=false;['left','right','top','bottom','width','height','transform'].forEach(prop=>panel.style.removeProperty(prop));panel.classList.add('ss-chat-expanded');
