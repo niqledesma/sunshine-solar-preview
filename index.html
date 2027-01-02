@@ -172,7 +172,9 @@ async function ssLoadMessages(){
   if(!ssConversation)return;
   const {data,error}=await ssClient.from('chat_messages').select('id,sender_id,body,created_at').eq('conversation_id',ssConversation).order('created_at',{ascending:true}).limit(200);
   if(error){ssChatStatus('Unable to load messages: '+error.message);return;}
-  const box=document.getElementById('ssChatMessages');box.innerHTML='';
+  const box=document.getElementById('ssChatMessages');
+  // Keep already-rendered bubbles in place. Polling/realtime updates only append
+  // messages that are new, avoiding the repeated blank/loading flash.
   (data||[]).forEach(m=>ssAddBubble(m.body,m.sender_id===ssChatUser.id,m.id));
 }
 async function ssOpenConversation(id){
