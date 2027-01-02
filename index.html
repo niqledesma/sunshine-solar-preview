@@ -87,9 +87,9 @@ footer{background:#061e31;color:#b7cbd5;padding:35px 0}.foot{display:flex;justif
   top: 50% !important;
   bottom: auto !important;
   transform: translate(-50%, -50%) !important;
-  width: min(520px, calc(100vw - 24px)) !important;
-  height: min(680px, calc(100vh - 24px)) !important;
-  max-height: calc(100vh - 24px) !important;
+  width: min(760px, 92vw) !important;
+  height: min(820px, 88vh) !important;
+  max-height: 88vh !important;
   z-index: 100000 !important;
 }
 
@@ -276,9 +276,12 @@ function ssFitCustomerPanel(){
   panel.style.setProperty('top',(offsetTop+height/2)+'px','important');
   panel.style.setProperty('bottom','auto','important');
   panel.style.setProperty('transform','translate(-50%,-50%)','important');
-  panel.style.setProperty('width','min(520px, calc(100vw - 20px))','important');
-  panel.style.setProperty('height',Math.max(260,Math.min(680,height-20))+'px','important');
-  panel.style.setProperty('max-height',Math.max(260,height-20)+'px','important');
+  const viewportWidth=viewport?viewport.width:window.innerWidth;
+  const panelWidth=Math.min(760,Math.max(300,viewportWidth*0.92));
+  const panelHeight=Math.min(820,Math.max(300,height*0.88));
+  panel.style.setProperty('width',panelWidth+'px','important');
+  panel.style.setProperty('height',panelHeight+'px','important');
+  panel.style.setProperty('max-height',panelHeight+'px','important');
 }
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize',ssFitCustomerPanel);
