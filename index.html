@@ -78,6 +78,40 @@ footer{background:#061e31;color:#b7cbd5;padding:35px 0}.foot{display:flex;justif
   #ssChatLauncher{left:14px!important;right:auto!important;bottom:16px!important;min-width:190px!important;min-height:64px!important;padding:18px 24px!important;font-size:17px!important}
   #ssChatPanel{left:10px!important;right:auto!important;bottom:90px!important;width:calc(100vw - 20px)!important}
 }
+
+/* FIX: Center the customer chat window after a conversation opens */
+#ssChatPanel.ss-chat-expanded {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  top: 50% !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(520px, calc(100vw - 24px)) !important;
+  height: min(680px, calc(100vh - 24px)) !important;
+  max-height: calc(100vh - 24px) !important;
+  z-index: 100000 !important;
+}
+
+/* Keep hidden chat intro/form sections from covering the conversation */
+#ssChatIntro[hidden],
+#ssChatForm[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  #ssChatPanel.ss-chat-expanded {
+    left: 50% !important;
+    right: auto !important;
+    top: 50% !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    width: calc(100vw - 20px) !important;
+    height: calc(100vh - 24px) !important;
+    max-height: calc(100vh - 24px) !important;
+  }
+}
+
 </style>
 </head>
 <body>
