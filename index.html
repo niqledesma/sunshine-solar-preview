@@ -32,7 +32,7 @@ footer{background:#061e31;color:#b7cbd5;padding:35px 0}.foot{display:flex;justif
 .ss-chat-panel{position:fixed;right:18px;left:auto;bottom:102px;width:min(380px,calc(100vw - 28px));height:min(540px,calc(100vh - 125px));z-index:71;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 22px 65px #00152340;overflow:hidden;display:flex;flex-direction:column}
 .ss-chat-panel[hidden]{display:none}.ss-chat-head{background:var(--navy);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}.ss-chat-head small{display:block;color:#c5d9e2;font-size:11px;margin-top:4px}.ss-chat-head button{border:0;background:#ffffff20;color:white;border-radius:50%;width:32px;height:32px;font-size:22px}
 .ss-chat-intro{padding:16px;display:grid;gap:12px}.ss-turnstile-wrap{display:grid;gap:7px}.ss-turnstile-wrap small{font-size:11px;color:var(--muted)}.ss-chat-intro p{font-size:13px;color:var(--muted);margin:0}.ss-chat-intro label{display:grid;gap:5px;font-size:11px;font-weight:700}.ss-chat-intro input,.ss-chat-compose input{border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;font-size:13px;width:100%}.ss-chat-intro .btn{width:100%}
-.ss-chat-messages{padding:14px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:9px}.ss-chat-bubble{max-width:85%;padding:10px 12px;border-radius:13px;background:#edf4f6;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.ss-chat-bubble.mine{align-self:flex-end;background:#fff1bd}.ss-chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.ss-chat-compose button{border:0;border-radius:10px;background:var(--navy);color:#fff;padding:0 15px;font-size:18px}.ss-chat-status{font-size:10px;color:var(--muted);padding:0 14px 12px;margin:0}
+.ss-chat-messages{padding:14px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px}.ss-chat-message{display:flex;flex-direction:column;max-width:88%;gap:3px}.ss-chat-message.mine{align-self:flex-end;align-items:flex-end}.ss-chat-message.theirs{align-self:flex-start;align-items:flex-start}.ss-chat-sender{font-size:10px;color:#718391;padding:0 4px}.ss-chat-bubble{max-width:100%;padding:10px 12px;border-radius:13px;background:#e8f0f5;color:#173044;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.ss-chat-bubble.mine{background:#0e5673;color:#fff}.ss-chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.ss-chat-compose button{border:0;border-radius:10px;background:var(--navy);color:#fff;padding:0 15px;font-size:18px}.ss-chat-status{font-size:10px;color:var(--muted);padding:0 14px 12px;margin:0}
 @media(max-width:600px){.ss-chat-launcher{right:12px;left:auto;bottom:14px;min-height:64px;padding:19px 25px;font-size:17px}.ss-chat-panel{right:10px;left:auto;bottom:90px;height:min(540px,calc(100vh - 105px))}}
 
 /* FINAL CHAT BUTTON OVERRIDE: keep the chat launcher prominent and independent of music */
@@ -143,7 +143,7 @@ function ssChatStatus(message){const el=document.getElementById('ssChatStatus');
 function ssTurnstileReady(){if(!document.getElementById('ssChatPanel').hidden)ssRenderTurnstile();}
 function ssRenderTurnstile(){if(ssTurnstileWidgetId!==null||!window.turnstile)return;const host=document.getElementById('ssTurnstileContainer');if(!host)return;ssTurnstileWidgetId=window.turnstile.render(host,{sitekey:SS_TURNSTILE_SITE_KEY,theme:'light',size:'flexible',callback:token=>{ssTurnstileToken=token;ssChatStatus('Verification complete. You can now start the chat or submit your quotation.');},'expired-callback':()=>{ssTurnstileToken=null;ssChatStatus('Verification expired. Please complete the security check again.');},'error-callback':()=>{ssTurnstileToken=null;ssChatStatus('Security check could not load. Please refresh and try again.');}});}
 function ssResetTurnstile(){ssTurnstileToken=null;if(ssTurnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(ssTurnstileWidgetId);}
-function ssAddBubble(message,mine){const box=document.getElementById('ssChatMessages');const el=document.createElement('div');el.className='ss-chat-bubble'+(mine?' mine':'');el.textContent=message;box.appendChild(el);box.scrollTop=box.scrollHeight;}
+function ssAddBubble(message,mine,id){const box=document.getElementById('ssChatMessages');if(id&&box.querySelector('[data-message-id="'+id+'"]'))return;const wrap=document.createElement('div');wrap.className='ss-chat-message '+(mine?'mine':'theirs');if(id)wrap.dataset.messageId=id;const who=document.createElement('small');who.className='ss-chat-sender';who.textContent=mine?'You':'Sunshine Solar';const el=document.createElement('div');el.className='ss-chat-bubble'+(mine?' mine':'');el.textContent=message;wrap.append(who,el);box.appendChild(wrap);box.scrollTop=box.scrollHeight;}
 async function ssInitChat(){
   try{
     if(!window.supabase){ssChatStatus('Chat service could not load. Check your internet connection and refresh.');return false;}
@@ -170,16 +170,17 @@ async function ssInitChat(){
 }
 async function ssLoadMessages(){
   if(!ssConversation)return;
-  const {data,error}=await ssClient.from('chat_messages').select('sender_id,body,created_at').eq('conversation_id',ssConversation).order('created_at',{ascending:true}).limit(100);
-  if(error){ssChatStatus('Unable to load messages right now.');return;}
+  const {data,error}=await ssClient.from('chat_messages').select('id,sender_id,body,created_at').eq('conversation_id',ssConversation).order('created_at',{ascending:true}).limit(200);
+  if(error){ssChatStatus('Unable to load messages: '+error.message);return;}
   const box=document.getElementById('ssChatMessages');box.innerHTML='';
-  (data||[]).forEach(m=>ssAddBubble(m.body,m.sender_id===ssChatUser.id));
+  (data||[]).forEach(m=>ssAddBubble(m.body,m.sender_id===ssChatUser.id,m.id));
 }
 async function ssOpenConversation(id){
   ssConversation=id;document.getElementById('ssChatIntro').hidden=true;document.getElementById('ssChatForm').hidden=false;
   await ssLoadMessages();
   if(ssChatChannel)await ssClient.removeChannel(ssChatChannel);
-  ssChatChannel=ssClient.channel('ss-customer-'+ssConversation).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'conversation_id=eq.'+ssConversation},payload=>{if(payload.new.sender_id!==ssChatUser.id)ssAddBubble(payload.new.body,false);}).subscribe();
+  ssChatChannel=ssClient.channel('ss-customer-'+ssConversation).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'conversation_id=eq.'+ssConversation},payload=>{if(payload.new.sender_id!==ssChatUser.id)ssLoadMessages();}).subscribe();
+  if(ssCustomerPoll)clearInterval(ssCustomerPoll);ssCustomerPoll=setInterval(()=>{if(ssConversation)ssLoadMessages();},2500);
 }
 async function ssStartChat(){
   const button=document.getElementById('ssChatStart');
@@ -238,7 +239,7 @@ async function ssSubmitQuote(event){
 async function ssSendChatMessage(event){
   event.preventDefault();const input=document.getElementById('ssChatText'),body=input.value.trim();if(!body||!ssConversation)return;
   input.value='';const {error}=await ssClient.from('chat_messages').insert({conversation_id:ssConversation,sender_id:ssChatUser.id,body});
-  if(error){input.value=body;ssChatStatus('Message not sent. Please try again.');return;}ssAddBubble(body,true);
+  if(error){input.value=body;ssChatStatus('Message not sent: '+error.message);return;}await ssLoadMessages();ssChatStatus('Message sent. This chat will minimize shortly.');setTimeout(()=>{document.getElementById('ssChatPanel').hidden=true;},900);
 }
 // Draggable chat launcher: supports mouse, pen and touch, and remembers its position on this device.
 const ssChatLauncher=document.getElementById('ssChatLauncher');
