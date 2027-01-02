@@ -175,7 +175,7 @@ document.getElementById('year').textContent=new Date().getFullYear();renderProdu
 // database access is restricted by the RLS policies in supabase/chat-schema.sql.
 const SS_SUPABASE_URL = 'https://wzmffjpelbduwjiwqwij.supabase.co';
 const SS_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fg3rjyWnlSGOsZrtySKn9w_z8GTLeaK';
-let ssClient = null, ssChatUser = null, ssConversation = null, ssChatChannel = null, ssCustomerPoll = null, ssCustomerName = '';
+let ssClient = null, ssChatUser = null, ssConversation = null, ssConversationCustomerId = null, ssChatChannel = null, ssCustomerPoll = null, ssCustomerName = '';
 let ssFallbackTimer=null,ssFallbackForMessageId=null;
 const SS_TURNSTILE_SITE_KEY = '0x4AAAAAAHNgmW6mYYCHgB3m';
 let ssTurnstileWidgetId = null, ssTurnstileToken = null, ssTurnstileWaitTimer = null, ssTurnstileWaitCount = 0;
@@ -233,7 +233,9 @@ async function ssInitChat(){
 function ssClearFallback(){if(ssFallbackTimer){clearTimeout(ssFallbackTimer);ssFallbackTimer=null;}}
 function ssShowFacebookFallback(messageId){
   const box=document.getElementById('ssChatMessages');
+  const key='ssFacebookFallbackShown-'+messageId;
   if(box.querySelector('[data-message-id="facebook-fallback-'+messageId+'"]'))return;
+  try{if(localStorage.getItem(key)==='1')return;localStorage.setItem(key,'1');}catch(_){}
   const wrap=document.createElement('div');wrap.className='ss-chat-message theirs';wrap.dataset.messageId='facebook-fallback-'+messageId;
   const who=document.createElement('small');who.className='ss-chat-sender';who.textContent='Sunshine Solar';
   const bubble=document.createElement('div');bubble.className='ss-chat-bubble';
@@ -257,9 +259,9 @@ async function ssLoadMessages(){
   // Keep already-rendered bubbles in place. Polling/realtime updates only append
   // messages that are new, avoiding the repeated blank/loading flash.
   if(data&&data.length){
-    data.forEach(m=>ssAddBubble(m.body,m.sender_id===ssChatUser.id,m.id));
-    const latestCustomer=[...data].reverse().find(m=>m.sender_id===ssChatUser.id);
-    const latestStaff=[...data].reverse().find(m=>m.sender_id!==ssChatUser.id);
+    data.forEach(m=>ssAddBubble(m.body,m.sender_id===ssConversationCustomerId,m.id));
+    const latestCustomer=[...data].reverse().find(m=>m.sender_id===ssConversationCustomerId);
+    const latestStaff=[...data].reverse().find(m=>m.sender_id!==ssConversationCustomerId);
     if(latestCustomer&&(!latestStaff||new Date(latestStaff.created_at).getTime()<new Date(latestCustomer.created_at).getTime()))ssScheduleFacebookFallback(latestCustomer);
     else{ssClearFallback();ssFallbackForMessageId=null;}
   }else if(ssCustomerName){ssAddBubble('Hi '+ssCustomerName+'! Welcome to Sunshine Solar. How can we help you today?',false,'welcome-local');}
@@ -294,12 +296,16 @@ if(window.visualViewport){
 }
 window.addEventListener('resize',ssFitCustomerPanel);
 async function ssOpenConversation(id){
-  ssConversation=id;const panel=document.getElementById('ssChatPanel');panel.hidden=false;['left','right','top','bottom','width','height','transform'].forEach(prop=>panel.style.removeProperty(prop));panel.classList.add('ss-chat-expanded');ssFitCustomerPanel();
+  ssConversation=id;
+  const {data:conversation,error:conversationError}=await ssClient.from('chat_conversations').select('customer_user_id').eq('id',id).single();
+  if(conversationError||!conversation){ssChatStatus('Could not identify this conversation. Please refresh and try again.');return;}
+  ssConversationCustomerId=conversation.customer_user_id;
+  const panel=document.getElementById('ssChatPanel');panel.hidden=false;['left','right','top','bottom','width','height','transform'].forEach(prop=>panel.style.removeProperty(prop));panel.classList.add('ss-chat-expanded');ssFitCustomerPanel();
   document.getElementById('ssChatIntro').hidden=true;document.getElementById('ssChatForm').hidden=false;
   document.getElementById('ssChatMessages').innerHTML='';
   await ssLoadMessages();
   if(ssChatChannel)await ssClient.removeChannel(ssChatChannel);
-  ssChatChannel=ssClient.channel('ss-customer-'+ssConversation).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'conversation_id=eq.'+ssConversation},payload=>{if(payload.new.sender_id!==ssChatUser.id)ssLoadMessages();}).subscribe();
+  ssChatChannel=ssClient.channel('ss-customer-'+ssConversation).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'conversation_id=eq.'+ssConversation},payload=>{if(payload.new.sender_id!==ssConversationCustomerId)ssLoadMessages();}).subscribe();
   if(ssCustomerPoll)clearInterval(ssCustomerPoll);ssCustomerPoll=setInterval(()=>{if(ssConversation)ssLoadMessages();},10000);
   setTimeout(()=>{const input=document.getElementById('ssChatText');if(input)input.focus();},100);
 }
