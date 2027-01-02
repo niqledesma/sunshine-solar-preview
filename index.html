@@ -209,7 +209,7 @@ function ssAddBubble(message,mine,id){const box=document.getElementById('ssChatM
 async function ssInitChat(){
   try{
     if(!window.supabase){ssChatStatus('Chat service could not load. Check your internet connection and refresh.');return false;}
-    if(!ssClient)ssClient=window.supabase.createClient(SS_SUPABASE_URL,SS_SUPABASE_PUBLISHABLE_KEY);
+    if(!ssClient)ssClient=window.supabase.createClient(SS_SUPABASE_URL,SS_SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'sunshine-solar-customer-auth',autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}});
     const {data:sessionData,error:sessionError}=await ssClient.auth.getSession();
     if(sessionError)throw sessionError;
     let session=sessionData&&sessionData.session;
@@ -382,7 +382,7 @@ function ssPositionChatPanel(){
 async function ssRestoreExistingConversation(){
   try{
     if(!window.supabase)return false;
-    if(!ssClient)ssClient=window.supabase.createClient(SS_SUPABASE_URL,SS_SUPABASE_PUBLISHABLE_KEY);
+    if(!ssClient)ssClient=window.supabase.createClient(SS_SUPABASE_URL,SS_SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'sunshine-solar-customer-auth',autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}});
     const {data,error}=await ssClient.auth.getSession();
     if(error||!data||!data.session)return false;
     ssChatUser=data.session.user;
