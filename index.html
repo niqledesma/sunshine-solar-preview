@@ -196,7 +196,7 @@ function ssRenderTurnstile(){
     return;
   }
   try{
-    ssTurnstileWidgetId=window.turnstile.render(host,{sitekey:SS_TURNSTILE_SITE_KEY,theme:'light',size:'flexible',callback:token=>{ssTurnstileToken=token;ssChatStatus('Verification complete. You can now start the chat.');},'expired-callback':()=>{ssTurnstileToken=null;ssChatStatus('Verification expired. Please complete the security check again.');},'error-callback':()=>{ssTurnstileToken=null;ssChatStatus('Security check could not load. Please refresh and try again.');}});
+    ssTurnstileWidgetId=window.turnstile.render(host,{sitekey:SS_TURNSTILE_SITE_KEY,theme:'light',size:'flexible',callback:token=>{ssTurnstileToken=token;ssChatStatus('Verification complete. You can now start the chat.');},'expired-callback':()=>{ssTurnstileToken=null;ssChatStatus('Verification expired. Please complete the security check again.');},'error-callback':(code)=>{ssTurnstileToken=null;console.error('Customer Turnstile error code:',code);ssChatStatus('Security check error '+(code||'unknown')+'. Please share this code with the site team.');return true;}});
   }catch(error){
     ssTurnstileWidgetId=null;
     console.error('Turnstile render failed:',error);
