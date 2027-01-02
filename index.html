@@ -5,7 +5,7 @@
 <meta name="description" content="Explore solar products and energy solutions from Sunshine Solar Power Services. Browse the catalogue and request a quotation.">
 <meta name="theme-color" content="#082b45">
 <title>Sunshine Solar Power Services | Power Your Tomorrow</title>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=ssTurnstileReady" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -95,6 +95,7 @@ let ssClient = null, ssChatUser = null, ssConversation = null, ssChatChannel = n
 const SS_TURNSTILE_SITE_KEY = '0x4AAAAAAHNgmW6mYYCHgB3m';
 let ssTurnstileWidgetId = null, ssTurnstileToken = null;
 function ssChatStatus(message){const el=document.getElementById('ssChatStatus');if(el)el.textContent=message;}
+function ssTurnstileReady(){if(!document.getElementById('ssChatPanel').hidden)ssRenderTurnstile();}
 function ssRenderTurnstile(){if(ssTurnstileWidgetId!==null||!window.turnstile)return;const host=document.getElementById('ssTurnstileContainer');if(!host)return;ssTurnstileWidgetId=window.turnstile.render(host,{sitekey:SS_TURNSTILE_SITE_KEY,theme:'light',size:'flexible',callback:token=>{ssTurnstileToken=token;ssChatStatus('Verification complete. You can now start the chat or submit your quotation.');},'expired-callback':()=>{ssTurnstileToken=null;ssChatStatus('Verification expired. Please complete the security check again.');},'error-callback':()=>{ssTurnstileToken=null;ssChatStatus('Security check could not load. Please refresh and try again.');}});}
 function ssResetTurnstile(){ssTurnstileToken=null;if(ssTurnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(ssTurnstileWidgetId);}
 function ssAddBubble(message,mine){const box=document.getElementById('ssChatMessages');const el=document.createElement('div');el.className='ss-chat-bubble'+(mine?' mine':'');el.textContent=message;box.appendChild(el);box.scrollTop=box.scrollHeight;}
