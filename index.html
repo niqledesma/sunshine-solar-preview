@@ -136,7 +136,7 @@ document.getElementById('year').textContent=new Date().getFullYear();renderProdu
 // database access is restricted by the RLS policies in supabase/chat-schema.sql.
 const SS_SUPABASE_URL = 'https://wzmffjpelbduwjiwqwij.supabase.co';
 const SS_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fg3rjyWnlSGOsZrtySKn9w_z8GTLeaK';
-let ssClient = null, ssChatUser = null, ssConversation = null, ssChatChannel = null;
+let ssClient = null, ssChatUser = null, ssConversation = null, ssChatChannel = null, ssCustomerPoll = null;
 const SS_TURNSTILE_SITE_KEY = '0x4AAAAAAHNgmW6mYYCHgB3m';
 let ssTurnstileWidgetId = null, ssTurnstileToken = null;
 function ssChatStatus(message){const el=document.getElementById('ssChatStatus');if(el)el.textContent=message;}
