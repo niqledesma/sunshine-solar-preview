@@ -30,7 +30,7 @@ footer{background:#061e31;color:#b7cbd5;padding:35px 0}.foot{display:flex;justif
 .ss-chat-launcher:before{content:"";width:10px;height:10px;border-radius:50%;background:#16834a;box-shadow:0 0 0 4px #16834a22}
 .ss-chat-launcher:hover{transform:translateY(-3px);box-shadow:0 18px 42px #00152366}
 .ss-chat-panel{position:fixed;right:18px;left:auto;bottom:102px;width:min(380px,calc(100vw - 28px));height:min(540px,calc(100vh - 125px));z-index:71;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 22px 65px #00152340;overflow:hidden;display:flex;flex-direction:column}
-.ss-chat-panel[hidden]{display:none}.ss-chat-head{background:var(--navy);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}.ss-chat-head small{display:block;color:#c5d9e2;font-size:11px;margin-top:4px}.ss-chat-head button{border:0;background:#ffffff20;color:white;border-radius:50%;width:32px;height:32px;font-size:22px}
+.ss-chat-panel[hidden]{display:none}.ss-chat-panel.ss-chat-expanded{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(520px,calc(100vw - 24px))!important;height:min(680px,calc(100vh - 24px))!important;z-index:100000!important}.ss-chat-head{background:var(--navy);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}.ss-chat-head small{display:block;color:#c5d9e2;font-size:11px;margin-top:4px}.ss-chat-head button{border:0;background:#ffffff20;color:white;border-radius:50%;width:32px;height:32px;font-size:22px}
 .ss-chat-intro{padding:16px;display:grid;gap:12px}.ss-turnstile-wrap{display:grid;gap:7px}.ss-turnstile-wrap small{font-size:11px;color:var(--muted)}.ss-chat-intro p{font-size:13px;color:var(--muted);margin:0}.ss-chat-intro label{display:grid;gap:5px;font-size:11px;font-weight:700}.ss-chat-intro input,.ss-chat-compose input{border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;font-size:13px;width:100%}.ss-chat-intro .btn{width:100%}
 .ss-chat-messages{padding:14px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px}.ss-chat-message{display:flex;flex-direction:column;max-width:88%;gap:3px}.ss-chat-message.mine{align-self:flex-end;align-items:flex-end}.ss-chat-message.theirs{align-self:flex-start;align-items:flex-start}.ss-chat-sender{font-size:10px;color:#718391;padding:0 4px}.ss-chat-bubble{max-width:100%;padding:10px 12px;border-radius:13px;background:#e8f0f5;color:#173044;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.ss-chat-bubble.mine{background:#0e5673;color:#fff}.ss-chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.ss-chat-compose button{border:0;border-radius:10px;background:var(--navy);color:#fff;padding:0 15px;font-size:18px}.ss-chat-status{font-size:10px;color:var(--muted);padding:0 14px 12px;margin:0}
 @media(max-width:600px){.ss-chat-launcher{right:12px;left:auto;bottom:14px;min-height:64px;padding:19px 25px;font-size:17px}.ss-chat-panel{right:10px;left:auto;bottom:90px;height:min(540px,calc(100vh - 105px))}}
@@ -178,11 +178,14 @@ async function ssLoadMessages(){
   (data||[]).forEach(m=>ssAddBubble(m.body,m.sender_id===ssChatUser.id,m.id));
 }
 async function ssOpenConversation(id){
-  ssConversation=id;document.getElementById('ssChatIntro').hidden=true;document.getElementById('ssChatForm').hidden=false;
+  ssConversation=id;const panel=document.getElementById('ssChatPanel');panel.hidden=false;panel.classList.add('ss-chat-expanded');
+  document.getElementById('ssChatIntro').hidden=true;document.getElementById('ssChatForm').hidden=false;
+  document.getElementById('ssChatMessages').innerHTML='';
   await ssLoadMessages();
   if(ssChatChannel)await ssClient.removeChannel(ssChatChannel);
   ssChatChannel=ssClient.channel('ss-customer-'+ssConversation).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'conversation_id=eq.'+ssConversation},payload=>{if(payload.new.sender_id!==ssChatUser.id)ssLoadMessages();}).subscribe();
-  if(ssCustomerPoll)clearInterval(ssCustomerPoll);ssCustomerPoll=setInterval(()=>{if(ssConversation)ssLoadMessages();},2500);
+  if(ssCustomerPoll)clearInterval(ssCustomerPoll);ssCustomerPoll=setInterval(()=>{if(ssConversation)ssLoadMessages();},10000);
+  setTimeout(()=>{const input=document.getElementById('ssChatText');if(input)input.focus();},100);
 }
 async function ssStartChat(){
   const button=document.getElementById('ssChatStart');
@@ -233,15 +236,18 @@ async function ssSubmitQuote(event){
   }
   const {error}=await ssClient.from('chat_messages').insert({conversation_id:conversationId,sender_id:ssChatUser.id,body:details});
   if(error){showToast('Request not sent. Please try again.');return;}
-  cart=[];updateCart();showToast('Your quotation request has been sent to the team.');
+  cart=[];updateCart();
   document.getElementById('ssChatPanel').hidden=false;
   await ssOpenConversation(conversationId);
-  ssChatStatus('Your quotation request is in the team inbox.');
+  ssChatStatus('Request sent. You can chat with our team here.');
 }
 async function ssSendChatMessage(event){
   event.preventDefault();const input=document.getElementById('ssChatText'),body=input.value.trim();if(!body||!ssConversation)return;
-  input.value='';const {error}=await ssClient.from('chat_messages').insert({conversation_id:ssConversation,sender_id:ssChatUser.id,body});
-  if(error){input.value=body;ssChatStatus('Message not sent: '+error.message);return;}await ssLoadMessages();ssChatStatus('Message sent. You can continue chatting here.');
+  const conversationId=ssConversation,pendingId='pending-'+Date.now();input.value='';ssAddBubble(body,true,pendingId);ssChatStatus('Sending…');
+  const {error}=await ssClient.from('chat_messages').insert({conversation_id:conversationId,sender_id:ssChatUser.id,body});
+  const pending=document.querySelector('#ssChatMessages [data-message-id="'+pendingId+'"]');if(pending)pending.remove();
+  if(error){input.value=body;ssChatStatus('Message not sent: '+error.message);return;}
+  await ssLoadMessages();ssChatStatus('Sent. You can continue chatting here.');
 }
 // Draggable chat launcher: supports mouse, pen and touch, and remembers its position on this device.
 const ssChatLauncher=document.getElementById('ssChatLauncher');
