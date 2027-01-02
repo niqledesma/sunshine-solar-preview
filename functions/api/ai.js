@@ -26,24 +26,36 @@ export async function onRequestPost({ request, env }) {
       max_tokens: 450
     });
 
+    const content = result?.choices?.[0]?.message?.content;
     const reply =
+      (typeof content === "string" && content) ||
+      (Array.isArray(content)
+        ? content.map(part => typeof part === "string" ? part : (part?.text || "")).join("")
+        : "") ||
       (typeof result?.response === "string" && result.response) ||
       (typeof result?.result?.response === "string" && result.result.response) ||
       (typeof result?.generated_text === "string" && result.generated_text) ||
-      (typeof result?.choices?.[0]?.message?.content === "string" && result.choices[0].message.content) ||
+      (typeof result?.output_text === "string" && result.output_text) ||
       "";
 
     if (!reply.trim()) {
-      console.error("Workers AI returned no text", result);
+      console.error("Workers AI returned an unexpected response shape", {
+        topLevelKeys: result && typeof result === "object" ? Object.keys(result) : [],
+        choiceKeys: result?.choices?.[0] ? Object.keys(result.choices[0]) : [],
+        messageKeys: result?.choices?.[0]?.message ? Object.keys(result.choices[0].message) : []
+      });
       return Response.json(
-        { error: "I couldn't prepare an answer. Please contact our team through Chat With Us." },
+        { error: "The AI model returned an empty answer. Please try again or use Chat With Us." },
         { status: 502 }
       );
     }
 
     return Response.json({ reply: reply.trim() });
   } catch (error) {
-    console.error("Workers AI request failed", error);
+    console.error("Workers AI request failed", {
+      name: error?.name || "Error",
+      message: String(error?.message || error).slice(0, 300)
+    });
     return Response.json(
       { error: "The AI service could not answer right now. Please try again later." },
       { status: 502 }
