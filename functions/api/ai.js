@@ -23,7 +23,8 @@ export async function onRequestPost({ request, env }) {
         { role: "system", content: systemPrompt },
         { role: "user", content: message }
       ],
-      max_tokens: 450
+      max_completion_tokens: 700,
+      chat_template_kwargs: { enable_thinking: false }
     });
 
     const content = result?.choices?.[0]?.message?.content;
@@ -39,10 +40,11 @@ export async function onRequestPost({ request, env }) {
       "";
 
     if (!reply.trim()) {
-      console.error("Workers AI returned an unexpected response shape", {
+      console.error("Workers AI returned no visible text", {
         topLevelKeys: result && typeof result === "object" ? Object.keys(result) : [],
-        choiceKeys: result?.choices?.[0] ? Object.keys(result.choices[0]) : [],
-        messageKeys: result?.choices?.[0]?.message ? Object.keys(result.choices[0].message) : []
+        choiceCount: Array.isArray(result?.choices) ? result.choices.length : 0,
+        finishReason: result?.choices?.[0]?.finish_reason || null,
+        usage: result?.usage || null
       });
       return Response.json(
         { error: "The AI model returned an empty answer. Please try again or use Chat With Us." },
