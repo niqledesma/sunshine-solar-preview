@@ -442,10 +442,32 @@ document.getElementById('ssChatForm').addEventListener('submit',ssSendChatMessag
 (()=>{
  const btn=document.getElementById('ssAIButton'),panel=document.getElementById('ssAIPanel'),msgs=document.getElementById('ssAIMessages'),input=document.getElementById('ssAIInput'),form=document.getElementById('ssAIForm');
  const add=(text,who)=>{text=String(text).replace(/\*{1,2}([^*]+)\*{1,2}/g,'$1');const b=document.createElement('div');b.className='ssAIBubble'+(who?' user':'');if(who){b.textContent=text}else{const re=/(https?:\/\/[^\s<>()]+|(?:\+?63|0)\d[\d\s-]{7,}\d)/g;let last=0,m;while((m=re.exec(text))){b.appendChild(document.createTextNode(text.slice(last,m.index)));const a=document.createElement('a');a.href=/^https?:/i.test(m[0])?m[0]:'tel:'+m[0].replace(/[\s-]/g,'');a.textContent=m[0];a.target='_blank';a.rel='noopener noreferrer';if(a.href.startsWith('tel:')){a.removeAttribute('target')}b.appendChild(a);last=re.lastIndex}b.appendChild(document.createTextNode(text.slice(last)))}msgs.appendChild(b);msgs.scrollTop=msgs.scrollHeight;return b};
- btn.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();return;}panel.hidden=!panel.hidden;if(!panel.hidden)input.focus()});
+ btn.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();return;}panel.hidden=!panel.hidden;if(!panel.hidden){fitAIPanel();input.focus()}});
  document.getElementById('ssAIClose').addEventListener('click',()=>panel.hidden=true);
- const fitAIPanel=()=>{const v=window.visualViewport;if(!v)return;panel.style.top=(v.offsetTop+v.height/2)+'px';panel.style.height=Math.max(220,Math.min(540,v.height-24))+'px';panel.style.maxHeight=Math.max(220,v.height-24)+'px'};
- if(window.visualViewport){window.visualViewport.addEventListener('resize',fitAIPanel);window.visualViewport.addEventListener('scroll',fitAIPanel);fitAIPanel()}
+ const fitAIPanel=()=>{
+  if(panel.hidden)return;
+  const v=window.visualViewport;
+  const w=v?v.width:document.documentElement.clientWidth;
+  const h=v?v.height:document.documentElement.clientHeight;
+  const ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;
+  const wide=w>=700;
+  const pw=wide?Math.min(680,w-48):Math.max(280,w-20);
+  const ph=wide?Math.min(720,h-48):Math.max(280,h-24);
+  panel.style.setProperty('position','fixed','important');
+  panel.style.setProperty('inset','auto','important');
+  panel.style.setProperty('left',(ox+w/2)+'px','important');
+  panel.style.setProperty('right','auto','important');
+  panel.style.setProperty('top',(oy+h/2)+'px','important');
+  panel.style.setProperty('bottom','auto','important');
+  panel.style.setProperty('transform','translate(-50%,-50%)','important');
+  panel.style.setProperty('box-sizing','border-box','important');
+  panel.style.setProperty('width',pw+'px','important');
+  panel.style.setProperty('height',ph+'px','important');
+  panel.style.setProperty('max-width',(w-20)+'px','important');
+  panel.style.setProperty('max-height',(h-24)+'px','important');
+ };
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',fitAIPanel);window.visualViewport.addEventListener('scroll',fitAIPanel)}
+ window.addEventListener('resize',fitAIPanel);
 
  let drag=null,moved=false,suppress=false;
  btn.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;const r=btn.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX,y:e.clientY,l:r.left,t:r.top};moved=false;btn.setPointerCapture(e.pointerId)});
