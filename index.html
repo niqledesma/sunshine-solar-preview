@@ -365,32 +365,52 @@ async function ssRestoreExistingConversation(){
   }
 }
 let ssChatDrag=null,ssChatMoved=false,ssChatSuppressClick=false;
-ssChatLauncher.addEventListener('pointerdown',event=>{
-  if(event.pointerType==='mouse'&&event.button!==0)return;
-  const rect=ssChatLauncher.getBoundingClientRect();
-  ssChatDrag={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top};
-  ssChatMoved=false;
-});
-document.addEventListener('pointermove',event=>{
-  if(!ssChatDrag||event.pointerId!==ssChatDrag.pointerId)return;
-  const dx=event.clientX-ssChatDrag.startX,dy=event.clientY-ssChatDrag.startY;
-  if(!ssChatMoved&&Math.hypot(dx,dy)<5)return;
+function ssMoveLauncher(clientX,clientY){
+  if(!ssChatDrag)return;
+  const dx=clientX-ssChatDrag.startX,dy=clientY-ssChatDrag.startY;
+  if(!ssChatMoved&&Math.hypot(dx,dy)<6)return;
   ssChatMoved=true;
   const rect=ssChatLauncher.getBoundingClientRect();
   const left=Math.max(6,Math.min(window.innerWidth-rect.width-6,ssChatDrag.left+dx));
   const top=Math.max(6,Math.min(window.innerHeight-rect.height-6,ssChatDrag.top+dy));
   ssChatLauncher.style.left=left+'px';ssChatLauncher.style.top=top+'px';
   ssChatLauncher.style.right='auto';ssChatLauncher.style.bottom='auto';
-},{passive:false});
-document.addEventListener('pointerup',event=>{
-  if(!ssChatDrag||event.pointerId!==ssChatDrag.pointerId)return;
+}
+function ssFinishLauncherDrag(){
+  if(!ssChatDrag)return;
   if(ssChatMoved){
     try{localStorage.setItem('ssChatLauncherPos',JSON.stringify({left:parseFloat(ssChatLauncher.style.left),top:parseFloat(ssChatLauncher.style.top)}));}catch(error){}
-    ssChatSuppressClick=true;setTimeout(()=>{ssChatSuppressClick=false;},350);
+    ssChatSuppressClick=true;setTimeout(()=>{ssChatSuppressClick=false;},400);
   }
   ssChatDrag=null;
+}
+ssChatLauncher.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='touch')return;
+  if(event.button!==undefined&&event.button!==0)return;
+  const rect=ssChatLauncher.getBoundingClientRect();
+  ssChatDrag={startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top};
+  ssChatMoved=false;
 });
+document.addEventListener('pointermove',event=>{
+  if(!ssChatDrag)return;
+  ssMoveLauncher(event.clientX,event.clientY);
+});
+document.addEventListener('pointerup',ssFinishLauncherDrag);
 document.addEventListener('pointercancel',()=>{ssChatDrag=null;});
+ssChatLauncher.addEventListener('touchstart',event=>{
+  if(!event.touches||!event.touches.length)return;
+  const touch=event.touches[0],rect=ssChatLauncher.getBoundingClientRect();
+  ssChatDrag={startX:touch.clientX,startY:touch.clientY,left:rect.left,top:rect.top};
+  ssChatMoved=false;
+},{passive:true});
+document.addEventListener('touchmove',event=>{
+  if(!ssChatDrag||!event.touches||!event.touches.length)return;
+  const touch=event.touches[0];
+  if(Math.hypot(touch.clientX-ssChatDrag.startX,touch.clientY-ssChatDrag.startY)>=6&&event.cancelable)event.preventDefault();
+  ssMoveLauncher(touch.clientX,touch.clientY);
+},{passive:false});
+document.addEventListener('touchend',ssFinishLauncherDrag,{passive:true});
+document.addEventListener('touchcancel',()=>{ssChatDrag=null;},{passive:true});
 ssChatLauncher.addEventListener('click',event=>{
   if(ssChatSuppressClick){event.preventDefault();event.stopImmediatePropagation();return;}
   const panel=document.getElementById('ssChatPanel');
