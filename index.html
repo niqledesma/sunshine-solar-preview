@@ -358,14 +358,13 @@ document.getElementById('ssChatForm').addEventListener('submit',ssSendChatMessag
 (()=>{
  const btn=document.getElementById('ssAIButton'),panel=document.getElementById('ssAIPanel'),msgs=document.getElementById('ssAIMessages'),input=document.getElementById('ssAIInput'),form=document.getElementById('ssAIForm');
  const add=(text,who)=>{const b=document.createElement('div');b.className='ssAIBubble'+(who?' user':'');b.textContent=text;msgs.appendChild(b);msgs.scrollTop=msgs.scrollHeight;return b};
- btn.addEventListener('click',()=>{panel.hidden=!panel.hidden;if(!panel.hidden)input.focus()});
+ btn.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();return;}panel.hidden=!panel.hidden;if(!panel.hidden)input.focus()});
  document.getElementById('ssAIClose').addEventListener('click',()=>panel.hidden=true);
  let drag=null,moved=false,suppress=false;
  btn.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;const r=btn.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX,y:e.clientY,l:r.left,t:r.top};moved=false;btn.setPointerCapture(e.pointerId)});
  btn.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<7)return;moved=true;const r=btn.getBoundingClientRect();const l=Math.max(8,Math.min(innerWidth-r.width-8,drag.l+dx)),t=Math.max(8,Math.min(innerHeight-r.height-8,drag.t+dy));btn.style.left=l+'px';btn.style.top=t+'px';btn.style.right='auto';btn.style.bottom='auto';});
  const finish=e=>{if(!drag||e.pointerId!==drag.id)return;if(moved){try{localStorage.setItem('ssAIButtonPos',JSON.stringify({x:parseFloat(btn.style.left),y:parseFloat(btn.style.top)}))}catch(_){}suppress=true;setTimeout(()=>suppress=false,250)}drag=null};
  btn.addEventListener('pointerup',finish);btn.addEventListener('pointercancel',finish);
- btn.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation()}});
  try{const p=JSON.parse(localStorage.getItem('ssAIButtonPos')||'null');if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){btn.style.left=Math.max(8,Math.min(innerWidth-btn.offsetWidth-8,p.x))+'px';btn.style.top=Math.max(8,Math.min(innerHeight-btn.offsetHeight-8,p.y))+'px';btn.style.right='auto';btn.style.bottom='auto'}}catch(_){}
  form.addEventListener('submit',async e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';add(q,true);const wait=add('Thinking…');const send=document.getElementById('ssAISend');send.disabled=true;try{const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})});const d=await r.json();wait.remove();if(!r.ok)throw new Error(d.error||'Assistant is temporarily unavailable.');add(d.reply||'Sorry, I could not prepare an answer.')}catch(err){wait.textContent=err.message+' You can use “Chat with us” to contact the team.'}finally{send.disabled=false}});
 })();
