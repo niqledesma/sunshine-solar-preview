@@ -380,8 +380,8 @@ ssChatLauncher.addEventListener('pointermove',event=>{
   const rect=ssChatLauncher.getBoundingClientRect();
   const left=Math.max(6,Math.min(window.innerWidth-rect.width-6,ssChatDrag.left+dx));
   const top=Math.max(6,Math.min(window.innerHeight-rect.height-6,ssChatDrag.top+dy));
-  ssChatLauncher.style.left=left+'px';ssChatLauncher.style.top=top+'px';
-  ssChatLauncher.style.right='auto';ssChatLauncher.style.bottom='auto';
+  ssChatLauncher.style.setProperty('left',left+'px','important');ssChatLauncher.style.setProperty('top',top+'px','important');
+  ssChatLauncher.style.setProperty('right','auto','important');ssChatLauncher.style.setProperty('bottom','auto','important');
 });
 function ssFinishLauncherDrag(event){
   if(!ssChatDrag||event.pointerId!==ssChatDrag.id)return;
