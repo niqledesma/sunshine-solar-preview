@@ -212,7 +212,7 @@ async function ssLoadMessages(){
   (data||[]).forEach(m=>ssAddBubble(m.body,m.sender_id===ssChatUser.id,m.id));
 }
 async function ssOpenConversation(id){
-  ssConversation=id;const panel=document.getElementById('ssChatPanel');panel.hidden=false;panel.classList.add('ss-chat-expanded');
+  ssConversation=id;const panel=document.getElementById('ssChatPanel');panel.hidden=false;['left','right','top','bottom','width','height','transform'].forEach(prop=>panel.style.removeProperty(prop));panel.classList.add('ss-chat-expanded');
   document.getElementById('ssChatIntro').hidden=true;document.getElementById('ssChatForm').hidden=false;
   document.getElementById('ssChatMessages').innerHTML='';
   await ssLoadMessages();
@@ -340,9 +340,9 @@ function ssFinishChatDrag(e){
 }
 ssChatLauncher.addEventListener('pointerup',ssFinishChatDrag);
 ssChatLauncher.addEventListener('pointercancel',ssFinishChatDrag);
-ssChatLauncher.addEventListener('click',e=>{if(ssSuppressClick){e.preventDefault();e.stopImmediatePropagation();return;}const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden){ssPositionChatPanel();ssRenderTurnstile();}});
-document.getElementById('ssChatLauncher').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden){ssPositionChatPanel();ssRenderTurnstile();}}});
-document.getElementById('ssChatClose').addEventListener('click',()=>document.getElementById('ssChatPanel').hidden=true);
+ssChatLauncher.addEventListener('click',e=>{if(ssSuppressClick){e.preventDefault();e.stopImmediatePropagation();return;}const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden){ssPositionChatPanel();ssRenderTurnstile();}else{panel.classList.remove('ss-chat-expanded');}});
+document.getElementById('ssChatLauncher').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden){ssPositionChatPanel();ssRenderTurnstile();}else{panel.classList.remove('ss-chat-expanded');}}});
+document.getElementById('ssChatClose').addEventListener('click',()=>{const panel=document.getElementById('ssChatPanel');panel.hidden=true;panel.classList.remove('ss-chat-expanded');});
 window.addEventListener('resize',ssPositionChatPanel);
 window.addEventListener('load',()=>{if(!document.getElementById('ssChatPanel').hidden){ssPositionChatPanel();ssRenderTurnstile();}});
 document.getElementById('ssChatStart').addEventListener('click',ssStartChat);
