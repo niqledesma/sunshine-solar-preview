@@ -175,7 +175,7 @@ document.getElementById('year').textContent=new Date().getFullYear();renderProdu
 // database access is restricted by the RLS policies in supabase/chat-schema.sql.
 const SS_SUPABASE_URL = 'https://wzmffjpelbduwjiwqwij.supabase.co';
 const SS_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fg3rjyWnlSGOsZrtySKn9w_z8GTLeaK';
-let ssClient = null, ssChatUser = null, ssConversation = null, ssChatChannel = null, ssCustomerPoll = null;
+let ssClient = null, ssChatUser = null, ssConversation = null, ssChatChannel = null, ssCustomerPoll = null, ssCustomerName = '';
 const SS_TURNSTILE_SITE_KEY = '0x4AAAAAAHNgmW6mYYCHgB3m';
 let ssTurnstileWidgetId = null, ssTurnstileToken = null, ssTurnstileWaitTimer = null, ssTurnstileWaitCount = 0;
 function ssChatStatus(message){const el=document.getElementById('ssChatStatus');if(el)el.textContent=message;}
@@ -204,7 +204,7 @@ function ssRenderTurnstile(){
   }
 }
 function ssResetTurnstile(){ssTurnstileToken=null;if(ssTurnstileWidgetId!==null&&window.turnstile){try{window.turnstile.reset(ssTurnstileWidgetId);}catch(error){console.warn('Turnstile reset failed:',error);}}}
-function ssAddBubble(message,mine,id){const box=document.getElementById('ssChatMessages');if(id&&box.querySelector('[data-message-id="'+id+'"]'))return;const wrap=document.createElement('div');wrap.className='ss-chat-message '+(mine?'mine':'theirs');if(id)wrap.dataset.messageId=id;const who=document.createElement('small');who.className='ss-chat-sender';who.textContent=mine?'You':'Sunshine Solar';const el=document.createElement('div');el.className='ss-chat-bubble'+(mine?' mine':'');el.textContent=message;wrap.append(who,el);box.appendChild(wrap);box.scrollTop=box.scrollHeight;}
+function ssAddBubble(message,mine,id){const box=document.getElementById('ssChatMessages');if(id&&box.querySelector('[data-message-id="'+id+'"]))return;const wrap=document.createElement('div');wrap.className='ss-chat-message '+(mine?'mine':'theirs');if(id)wrap.dataset.messageId=id;const who=document.createElement('small');who.className='ss-chat-sender';who.textContent=mine?(ssCustomerName||'You'):'Sunshine Solar';const el=document.createElement('div');el.className='ss-chat-bubble'+(mine?' mine':'');el.textContent=message;wrap.append(who,el);box.appendChild(wrap);box.scrollTop=box.scrollHeight;}
 async function ssInitChat(){
   try{
     if(!window.supabase){ssChatStatus('Chat service could not load. Check your internet connection and refresh.');return false;}
@@ -256,12 +256,12 @@ async function ssStartChat(){
   button.disabled=true;button.textContent='Connecting…';ssChatStatus('Connecting securely. Please wait…');
   try{
     const ok=await ssInitChat();if(!ok)return;
-    const {data:existing,error:lookupError}=await ssClient.from('chat_conversations').select('id').eq('customer_user_id',ssChatUser.id).order('updated_at',{ascending:false}).limit(1);
+    const {data:existing,error:lookupError}=await ssClient.from('chat_conversations').select('id,customer_name').eq('customer_user_id',ssChatUser.id).order('updated_at',{ascending:false}).limit(1);
     if(lookupError)throw new Error('Conversation lookup failed: '+lookupError.message);
-    if(existing&&existing.length){await ssOpenConversation(existing[0].id);ssChatStatus('Welcome back. Your previous conversation is here.');return;}
+    if(existing&&existing.length){ssCustomerName=existing[0].customer_name||name;document.getElementById('ssChatName').value=ssCustomerName;await ssOpenConversation(existing[0].id);ssChatStatus('Welcome back. Your previous conversation is here.');return;}
     const {data,error}=await ssClient.from('chat_conversations').insert({customer_user_id:ssChatUser.id,customer_name:name,customer_phone:phone}).select('id').single();
     if(error)throw new Error('Could not save the conversation: '+error.message);
-    if(!data||!data.id)throw new Error('The database did not return a conversation ID.');
+    if(!data||!data.id)throw new Error('The database did not return a conversation ID.');ssCustomerName=name;
     await ssOpenConversation(data.id);
     ssChatStatus('You are connected to the Sunshine Solar inbox. Send your message below.');
     const {error:msgError}=await ssClient.from('chat_messages').insert({conversation_id:ssConversation,sender_id:ssChatUser.id,body:'Hello! I would like to make an inquiry.'});
@@ -315,7 +315,7 @@ const ssChatLauncher=document.getElementById('ssChatLauncher');
 let ssDrag=null,ssDragged=false,ssSuppressClick=false;
 function ssPositionChatPanel(){
   const panel=document.getElementById('ssChatPanel');
-  if(!panel||panel.hidden)return;
+  if(!panel||panel.hidden||panel.classList.contains('ss-chat-expanded'))return;
   const button=ssChatLauncher.getBoundingClientRect();
   const width=Math.min(380,window.innerWidth-20);
   panel.style.setProperty('width',width+'px','important');
