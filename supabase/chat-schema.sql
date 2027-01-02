@@ -58,6 +58,10 @@ for insert to authenticated with check (
   customer_user_id = auth.uid()
 );
 
+drop policy if exists "Staff can delete conversations" on public.chat_conversations;
+create policy "Staff can delete conversations" on public.chat_conversations
+for delete to authenticated using (public.chat_is_staff());
+
 drop policy if exists "Staff can update conversations" on public.chat_conversations;
 create policy "Staff can update conversations" on public.chat_conversations
 for update to authenticated using (public.chat_is_staff()) with check (public.chat_is_staff());
@@ -86,7 +90,7 @@ for insert to authenticated with check (
 );
 
 grant select on public.chat_staff to authenticated;
-grant select, insert, update on public.chat_conversations to authenticated;
+grant select, insert, update, delete on public.chat_conversations to authenticated;
 grant select, insert on public.chat_messages to authenticated;
 grant usage, select on sequence public.chat_messages_id_seq to authenticated;
 
