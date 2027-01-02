@@ -204,7 +204,7 @@ function ssRenderTurnstile(){
   }
 }
 function ssResetTurnstile(){ssTurnstileToken=null;if(ssTurnstileWidgetId!==null&&window.turnstile){try{window.turnstile.reset(ssTurnstileWidgetId);}catch(error){console.warn('Turnstile reset failed:',error);}}}
-function ssAddBubble(message,mine,id){const box=document.getElementById('ssChatMessages');if(id&&box.querySelector('[data-message-id="'+id+'"]))return;const wrap=document.createElement('div');wrap.className='ss-chat-message '+(mine?'mine':'theirs');if(id)wrap.dataset.messageId=id;const who=document.createElement('small');who.className='ss-chat-sender';who.textContent=mine?(ssCustomerName||'You'):'Sunshine Solar';const el=document.createElement('div');el.className='ss-chat-bubble'+(mine?' mine':'');el.textContent=message;wrap.append(who,el);box.appendChild(wrap);box.scrollTop=box.scrollHeight;}
+function ssAddBubble(message,mine,id){const box=document.getElementById('ssChatMessages');if(id&&Array.from(box.children).some(node=>node.dataset.messageId===String(id)))return;const wrap=document.createElement('div');wrap.className='ss-chat-message '+(mine?'mine':'theirs');if(id)wrap.dataset.messageId=String(id);const who=document.createElement('small');who.className='ss-chat-sender';who.textContent=mine?(ssCustomerName||'You'):'Sunshine Solar';const el=document.createElement('div');el.className='ss-chat-bubble'+(mine?' mine':'');el.textContent=message;wrap.append(who,el);box.appendChild(wrap);box.scrollTop=box.scrollHeight;}
 async function ssInitChat(){
   try{
     if(!window.supabase){ssChatStatus('Chat service could not load. Check your internet connection and refresh.');return false;}
@@ -339,7 +339,38 @@ async function ssRestoreExistingConversation(){
     return false;
   }
 }
-ssChatLauncher.addEventListener('click',async()=>{
+let ssChatDrag=null,ssChatMoved=false,ssChatSuppressClick=false;
+ssChatLauncher.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='mouse'&&event.button!==0)return;
+  const rect=ssChatLauncher.getBoundingClientRect();
+  ssChatDrag={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top};
+  ssChatMoved=false;
+  try{ssChatLauncher.setPointerCapture(event.pointerId);}catch(error){}
+});
+ssChatLauncher.addEventListener('pointermove',event=>{
+  if(!ssChatDrag||event.pointerId!==ssChatDrag.pointerId)return;
+  const dx=event.clientX-ssChatDrag.startX,dy=event.clientY-ssChatDrag.startY;
+  if(!ssChatMoved&&Math.hypot(dx,dy)<7)return;
+  ssChatMoved=true;
+  const rect=ssChatLauncher.getBoundingClientRect();
+  const left=Math.max(8,Math.min(window.innerWidth-rect.width-8,ssChatDrag.left+dx));
+  const top=Math.max(8,Math.min(window.innerHeight-rect.height-8,ssChatDrag.top+dy));
+  ssChatLauncher.style.left=left+'px';ssChatLauncher.style.top=top+'px';
+  ssChatLauncher.style.right='auto';ssChatLauncher.style.bottom='auto';
+});
+function ssFinishChatDrag(event){
+  if(!ssChatDrag||event.pointerId!==ssChatDrag.pointerId)return;
+  if(ssChatMoved){
+    try{localStorage.setItem('ssChatLauncherPos',JSON.stringify({left:parseFloat(ssChatLauncher.style.left),top:parseFloat(ssChatLauncher.style.top)}));}catch(error){}
+    ssChatSuppressClick=true;
+    setTimeout(()=>{ssChatSuppressClick=false;},300);
+  }
+  ssChatDrag=null;
+}
+ssChatLauncher.addEventListener('pointerup',ssFinishChatDrag);
+ssChatLauncher.addEventListener('pointercancel',ssFinishChatDrag);
+ssChatLauncher.addEventListener('click',async event=>{
+  if(ssChatSuppressClick){event.preventDefault();event.stopImmediatePropagation();return;}
   const panel=document.getElementById('ssChatPanel');
   panel.hidden=!panel.hidden;
   if(!panel.hidden){
@@ -350,6 +381,15 @@ ssChatLauncher.addEventListener('click',async()=>{
     panel.classList.remove('ss-chat-expanded');
   }
 });
+try{
+  const saved=JSON.parse(localStorage.getItem('ssChatLauncherPos')||'null');
+  if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){
+    const rect=ssChatLauncher.getBoundingClientRect();
+    ssChatLauncher.style.left=Math.max(8,Math.min(window.innerWidth-rect.width-8,saved.left))+'px';
+    ssChatLauncher.style.top=Math.max(8,Math.min(window.innerHeight-rect.height-8,saved.top))+'px';
+    ssChatLauncher.style.right='auto';ssChatLauncher.style.bottom='auto';
+  }
+}catch(error){}
 document.getElementById('ssChatClose').addEventListener('click',()=>{const panel=document.getElementById('ssChatPanel');panel.hidden=true;panel.classList.remove('ss-chat-expanded');});
 window.addEventListener('resize',ssPositionChatPanel);
 window.addEventListener('load',()=>{if(!document.getElementById('ssChatPanel').hidden){ssPositionChatPanel();ssRenderTurnstile();}});
