@@ -422,7 +422,8 @@ ssChatLauncher.addEventListener('click',()=>{
   const panel=document.getElementById('ssChatPanel');
   if(!panel)return;
   panel.hidden=false;
-  ssPositionChatPanel();
+  panel.classList.add('ss-chat-expanded');
+  ssFitCustomerPanel();
   ssRenderTurnstile();
 });
 document.getElementById('ssChatClose').addEventListener('click',()=>{const panel=document.getElementById('ssChatPanel');panel.hidden=true;panel.classList.remove('ss-chat-expanded');});
