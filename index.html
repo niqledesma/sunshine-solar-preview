@@ -231,17 +231,21 @@ async function ssInitChat(){
   }
 }
 function ssClearFallback(){if(ssFallbackTimer){clearTimeout(ssFallbackTimer);ssFallbackTimer=null;}}
-function ssShowFacebookFallback(messageId){
+const SS_WELCOME_PREFIX='Hi ';
+const SS_FACEBOOK_FALLBACK_TEXT="Sorry, our team hasn't replied yet. For faster assistance, please message us on Facebook: https://www.facebook.com/sunshinesolarpowerservices";
+function ssIsSystemChatMessage(body){
+  return typeof body==='string'&&(body.startsWith(SS_WELCOME_PREFIX)&&body.includes('! Welcome to Sunshine Solar. How can we help you today?')||body.startsWith("Sorry, our team hasn't replied yet. For faster assistance, please message us on Facebook:"));
+}
+async function ssShowFacebookFallback(messageId){
   const box=document.getElementById('ssChatMessages');
   const key='ssFacebookFallbackShown-'+messageId;
   if(box.querySelector('[data-message-id="facebook-fallback-'+messageId+'"]'))return;
-  try{if(localStorage.getItem(key)==='1')return;localStorage.setItem(key,'1');}catch(_){}
-  const wrap=document.createElement('div');wrap.className='ss-chat-message theirs';wrap.dataset.messageId='facebook-fallback-'+messageId;
-  const who=document.createElement('small');who.className='ss-chat-sender';who.textContent='Sunshine Solar';
-  const bubble=document.createElement('div');bubble.className='ss-chat-bubble';
-  bubble.appendChild(document.createTextNode("Sorry, our team hasn't replied yet. For faster assistance, please message us on Facebook: "));
-  const link=document.createElement('a');link.href='https://www.facebook.com/sunshinesolarpowerservices';link.textContent='Sunshine Solar on Facebook';link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='color:#075f9b;font-weight:800;text-decoration:underline';
-  bubble.appendChild(link);wrap.append(who,bubble);box.appendChild(wrap);box.scrollTop=box.scrollHeight;
+  try{if(localStorage.getItem(key)==='1')return;}catch(_){}
+  const body=SS_FACEBOOK_FALLBACK_TEXT;
+  const {error}=await ssClient.from('chat_messages').insert({conversation_id:ssConversation,sender_id:ssChatUser.id,body});
+  if(error){console.error('Could not save Facebook fallback:',error);return;}
+  try{localStorage.setItem(key,'1');}catch(_){}
+  await ssLoadMessages();
 }
 function ssScheduleFacebookFallback(message){
   if(!message||!message.id)return;
@@ -259,12 +263,17 @@ async function ssLoadMessages(){
   // Keep already-rendered bubbles in place. Polling/realtime updates only append
   // messages that are new, avoiding the repeated blank/loading flash.
   if(data&&data.length){
-    data.forEach(m=>ssAddBubble(m.body,m.sender_id===ssConversationCustomerId,m.id));
-    const latestCustomer=[...data].reverse().find(m=>m.sender_id===ssConversationCustomerId);
-    const latestStaff=[...data].reverse().find(m=>m.sender_id!==ssConversationCustomerId);
+    data.forEach(m=>ssAddBubble(m.body,m.sender_id===ssConversationCustomerId&&!ssIsSystemChatMessage(m.body),m.id));
+    const latestCustomer=[...data].reverse().find(m=>m.sender_id===ssConversationCustomerId&&!ssIsSystemChatMessage(m.body));
+    const latestStaff=[...data].reverse().find(m=>m.sender_id!==ssConversationCustomerId||ssIsSystemChatMessage(m.body));
     if(latestCustomer&&(!latestStaff||new Date(latestStaff.created_at).getTime()<new Date(latestCustomer.created_at).getTime()))ssScheduleFacebookFallback(latestCustomer);
     else{ssClearFallback();ssFallbackForMessageId=null;}
-  }else if(ssCustomerName){ssAddBubble('Hi '+ssCustomerName+'! Welcome to Sunshine Solar. How can we help you today?',false,'welcome-local');}
+  }else if(ssCustomerName){
+    const welcome='Hi '+ssCustomerName+'! Welcome to Sunshine Solar. How can we help you today?';
+    const {data:created,error:welcomeError}=await ssClient.from('chat_messages').insert({conversation_id:ssConversation,sender_id:ssChatUser.id,body:welcome}).select('id').single();
+    if(welcomeError){console.error('Could not save welcome message:',welcomeError);ssAddBubble(welcome,false,'welcome-local');}
+    else ssAddBubble(welcome,false,created.id);
+  }
 }
 function ssFitCustomerPanel(){
   const panel=document.getElementById('ssChatPanel');
