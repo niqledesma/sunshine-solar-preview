@@ -414,6 +414,14 @@ function ssFinishLauncherDrag(event){
 }
 ssChatLauncher.addEventListener('pointerup',ssFinishLauncherDrag);
 ssChatLauncher.addEventListener('pointercancel',ssFinishLauncherDrag);
+ssChatLauncher.addEventListener('click',()=>{
+  if(ssChatSuppressClick)return;
+  const panel=document.getElementById('ssChatPanel');
+  if(!panel)return;
+  panel.hidden=false;
+  ssPositionChatPanel();
+  ssRenderTurnstile();
+});
 document.getElementById('ssChatClose').addEventListener('click',()=>{const panel=document.getElementById('ssChatPanel');panel.hidden=true;panel.classList.remove('ss-chat-expanded');});
 window.addEventListener('resize',ssPositionChatPanel);
 window.addEventListener('load',()=>{if(!document.getElementById('ssChatPanel').hidden){ssPositionChatPanel();ssRenderTurnstile();}});
