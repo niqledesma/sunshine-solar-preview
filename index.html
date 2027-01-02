@@ -177,11 +177,33 @@ const SS_SUPABASE_URL = 'https://wzmffjpelbduwjiwqwij.supabase.co';
 const SS_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fg3rjyWnlSGOsZrtySKn9w_z8GTLeaK';
 let ssClient = null, ssChatUser = null, ssConversation = null, ssChatChannel = null, ssCustomerPoll = null;
 const SS_TURNSTILE_SITE_KEY = '0x4AAAAAAHNgmW6mYYCHgB3m';
-let ssTurnstileWidgetId = null, ssTurnstileToken = null;
+let ssTurnstileWidgetId = null, ssTurnstileToken = null, ssTurnstileWaitTimer = null, ssTurnstileWaitCount = 0;
 function ssChatStatus(message){const el=document.getElementById('ssChatStatus');if(el)el.textContent=message;}
-function ssTurnstileReady(){if(!document.getElementById('ssChatPanel').hidden)ssRenderTurnstile();}
-function ssRenderTurnstile(){if(ssTurnstileWidgetId!==null||!window.turnstile)return;const host=document.getElementById('ssTurnstileContainer');if(!host)return;ssTurnstileWidgetId=window.turnstile.render(host,{sitekey:SS_TURNSTILE_SITE_KEY,theme:'light',size:'flexible',callback:token=>{ssTurnstileToken=token;ssChatStatus('Verification complete. You can now start the chat or submit your quotation.');},'expired-callback':()=>{ssTurnstileToken=null;ssChatStatus('Verification expired. Please complete the security check again.');},'error-callback':()=>{ssTurnstileToken=null;ssChatStatus('Security check could not load. Please refresh and try again.');}});}
-function ssResetTurnstile(){ssTurnstileToken=null;if(ssTurnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(ssTurnstileWidgetId);}
+function ssTurnstileReady(){if(ssTurnstileWaitTimer){clearInterval(ssTurnstileWaitTimer);ssTurnstileWaitTimer=null;}ssTurnstileWaitCount=0;if(!document.getElementById('ssChatPanel').hidden)ssRenderTurnstile();}
+function ssRenderTurnstile(){
+  if(ssTurnstileWidgetId!==null)return;
+  const host=document.getElementById('ssTurnstileContainer');if(!host)return;
+  if(!window.turnstile){
+    ssChatStatus('Loading security check…');
+    if(!ssTurnstileWaitTimer){
+      ssTurnstileWaitCount=0;
+      ssTurnstileWaitTimer=setInterval(()=>{
+        ssTurnstileWaitCount++;
+        if(window.turnstile){clearInterval(ssTurnstileWaitTimer);ssTurnstileWaitTimer=null;ssRenderTurnstile();}
+        else if(ssTurnstileWaitCount>=25){clearInterval(ssTurnstileWaitTimer);ssTurnstileWaitTimer=null;ssChatStatus('Security check did not load. Please check your connection or allow challenges.cloudflare.com, then refresh.');}
+      },400);
+    }
+    return;
+  }
+  try{
+    ssTurnstileWidgetId=window.turnstile.render(host,{sitekey:SS_TURNSTILE_SITE_KEY,theme:'light',size:'flexible',callback:token=>{ssTurnstileToken=token;ssChatStatus('Verification complete. You can now start the chat.');},'expired-callback':()=>{ssTurnstileToken=null;ssChatStatus('Verification expired. Please complete the security check again.');},'error-callback':()=>{ssTurnstileToken=null;ssChatStatus('Security check could not load. Please refresh and try again.');}});
+  }catch(error){
+    ssTurnstileWidgetId=null;
+    console.error('Turnstile render failed:',error);
+    ssChatStatus('Security check could not be displayed. Please close and reopen the chat, then refresh if needed.');
+  }
+}
+function ssResetTurnstile(){ssTurnstileToken=null;if(ssTurnstileWidgetId!==null&&window.turnstile){try{window.turnstile.reset(ssTurnstileWidgetId);}catch(error){console.warn('Turnstile reset failed:',error);}}}
 function ssAddBubble(message,mine,id){const box=document.getElementById('ssChatMessages');if(id&&box.querySelector('[data-message-id="'+id+'"]'))return;const wrap=document.createElement('div');wrap.className='ss-chat-message '+(mine?'mine':'theirs');if(id)wrap.dataset.messageId=id;const who=document.createElement('small');who.className='ss-chat-sender';who.textContent=mine?'You':'Sunshine Solar';const el=document.createElement('div');el.className='ss-chat-bubble'+(mine?' mine':'');el.textContent=message;wrap.append(who,el);box.appendChild(wrap);box.scrollTop=box.scrollHeight;}
 async function ssInitChat(){
   try{
