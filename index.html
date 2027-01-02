@@ -207,7 +207,46 @@ async function ssSendChatMessage(event){
   input.value='';const {error}=await ssClient.from('chat_messages').insert({conversation_id:ssConversation,sender_id:ssChatUser.id,body});
   if(error){input.value=body;ssChatStatus('Message not sent. Please try again.');return;}ssAddBubble(body,true);
 }
-document.getElementById('ssChatLauncher').addEventListener('click',()=>{const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden)ssRenderTurnstile();});
+// Draggable chat launcher: supports mouse, pen and touch, and remembers its position on this device.
+const ssChatLauncher=document.getElementById('ssChatLauncher');
+let ssDrag=null,ssDragged=false,ssSuppressClick=false;
+function ssPlaceChatLauncher(x,y){
+  const rect=ssChatLauncher.getBoundingClientRect();
+  const left=Math.max(8,Math.min(window.innerWidth-rect.width-8,x));
+  const top=Math.max(8,Math.min(window.innerHeight-rect.height-8,y));
+  ssChatLauncher.style.left=left+'px';
+  ssChatLauncher.style.top=top+'px';
+  ssChatLauncher.style.right='auto';
+  ssChatLauncher.style.bottom='auto';
+}
+try{const saved=JSON.parse(localStorage.getItem('ssChatLauncherPosition')||'null');if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){ssPlaceChatLauncher(saved.x,saved.y);}}catch(e){}
+ssChatLauncher.addEventListener('pointerdown',e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  const rect=ssChatLauncher.getBoundingClientRect();
+  ssDrag={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top};
+  ssDragged=false;
+  ssChatLauncher.setPointerCapture(e.pointerId);
+});
+ssChatLauncher.addEventListener('pointermove',e=>{
+  if(!ssDrag||e.pointerId!==ssDrag.pointerId)return;
+  const dx=e.clientX-ssDrag.startX,dy=e.clientY-ssDrag.startY;
+  if(!ssDragged&&Math.hypot(dx,dy)<7)return;
+  ssDragged=true;
+  ssPlaceChatLauncher(ssDrag.left+dx,ssDrag.top+dy);
+});
+function ssFinishChatDrag(e){
+  if(!ssDrag||e.pointerId!==ssDrag.pointerId)return;
+  if(ssDragged){
+    const rect=ssChatLauncher.getBoundingClientRect();
+    try{localStorage.setItem('ssChatLauncherPosition',JSON.stringify({x:rect.left,y:rect.top}));}catch(err){}
+    ssSuppressClick=true;
+    setTimeout(()=>{ssSuppressClick=false;},250);
+  }
+  ssDrag=null;
+}
+ssChatLauncher.addEventListener('pointerup',ssFinishChatDrag);
+ssChatLauncher.addEventListener('pointercancel',ssFinishChatDrag);
+ssChatLauncher.addEventListener('click',e=>{if(ssSuppressClick){e.preventDefault();e.stopImmediatePropagation();return;}const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden)ssRenderTurnstile();});
 document.getElementById('ssChatLauncher').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden)ssRenderTurnstile();}});
 document.getElementById('ssChatClose').addEventListener('click',()=>document.getElementById('ssChatPanel').hidden=true);
 window.addEventListener('load',()=>{if(!document.getElementById('ssChatPanel').hidden)ssRenderTurnstile();});
