@@ -214,10 +214,10 @@ function ssPlaceChatLauncher(x,y){
   const rect=ssChatLauncher.getBoundingClientRect();
   const left=Math.max(8,Math.min(window.innerWidth-rect.width-8,x));
   const top=Math.max(8,Math.min(window.innerHeight-rect.height-8,y));
-  ssChatLauncher.style.left=left+'px';
-  ssChatLauncher.style.top=top+'px';
-  ssChatLauncher.style.right='auto';
-  ssChatLauncher.style.bottom='auto';
+  ssChatLauncher.style.setProperty('left',left+'px','important');
+  ssChatLauncher.style.setProperty('top',top+'px','important');
+  ssChatLauncher.style.setProperty('right','auto','important');
+  ssChatLauncher.style.setProperty('bottom','auto','important');
 }
 try{const saved=JSON.parse(localStorage.getItem('ssChatLauncherPosition')||'null');if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){ssPlaceChatLauncher(saved.x,saved.y);}}catch(e){}
 ssChatLauncher.addEventListener('pointerdown',e=>{
