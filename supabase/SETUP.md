@@ -1,12 +1,27 @@
 # Sunshine Solar live chat setup
 
-The customer widget is in index.html. The staff inbox is staff-chat.html. The SQL schema is supabase/chat-schema.sql.
+## Current implementation
+- Customer widget: `index.html`
+- Staff inbox: `staff-chat.html`
+- Initial database schema: `supabase/chat-schema.sql`
+- Message activity timestamp migration: `supabase/chat-activity-migration.sql`
 
-1. In Supabase, open SQL Editor, paste the complete contents of supabase/chat-schema.sql, and run it.
-2. In Authentication settings, enable Anonymous Sign-Ins. The customer website uses anonymous authenticated sessions so each visitor can only read their own conversation.
-3. Invite staff members under Authentication > Users. Each staff member should accept the invitation and set a password.
-4. For each staff user, copy the user UUID from Authentication > Users and run this SQL, replacing the sample values:
-   insert into public.chat_staff (user_id, display_name) values ('USER-UUID-HERE', 'Staff name');
-5. Visit /staff-chat.html and sign in with an invited staff account.
+## Supabase setup
+1. Run `supabase/chat-schema.sql` in SQL Editor.
+2. Enable Authentication > Sign In / Providers > Anonymous Sign-Ins.
+3. Run `supabase/chat-activity-migration.sql` in SQL Editor. This updates inbox ordering whenever a new message arrives.
+4. Do not enable public staff registration. Staff accounts should be invited individually after the site is tested.
+5. For each invited staff user, copy the user UUID from Authentication > Users and run:
+   `insert into public.chat_staff (user_id, display_name) values ('USER-UUID-HERE', 'Staff name');`
+6. Staff sign in at `/staff-chat.html`.
 
-Keep RLS enabled. Never add a secret/service-role key or database password to website code or GitHub. The publishable key is designed for browser use. Test with two separate customer sessions before launch.
+## CAPTCHA
+Anonymous sign-ins are enabled. Before public launch, configure Cloudflare Turnstile in Supabase Authentication CAPTCHA settings and add the matching Turnstile widget to the customer sign-in flow. Do not enable CAPTCHA in Supabase until the frontend integration is deployed and tested. Never commit the Turnstile secret key. The site key is public; the secret key must only be entered into Supabase's protected CAPTCHA settings.
+
+## Security
+- Keep Row Level Security enabled.
+- Never put a Supabase secret/service-role key or database password in website code or GitHub.
+- The browser uses only the Supabase publishable key.
+- Test with separate customer and staff sessions before launch.
+- Confirm the business owner approves the displayed phone number and service areas.
+- Add the official business email and verified catalogue before launch.
