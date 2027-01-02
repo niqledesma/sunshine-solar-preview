@@ -16,7 +16,9 @@
 6. Staff sign in at `/staff-chat.html`.
 
 ## CAPTCHA
-Anonymous sign-ins are enabled. Before public launch, configure Cloudflare Turnstile in Supabase Authentication CAPTCHA settings and add the matching Turnstile widget to the customer sign-in flow. Do not enable CAPTCHA in Supabase until the frontend integration is deployed and tested. Never commit the Turnstile secret key. The site key is public; the secret key must only be entered into Supabase's protected CAPTCHA settings.
+Cloudflare Turnstile is integrated into both the customer chat's anonymous sign-in flow (`index.html`) and the staff inbox's email/password sign-in flow (`staff-chat.html`). Both pass the widget token to Supabase as `options.captchaToken`. Supabase CAPTCHA protects sign-in, sign-up, and password-reset flows, so every authentication form used by this site must provide a token. Do not enable CAPTCHA until these matching frontend changes are deployed and tested together. Never commit the Turnstile secret key. The site key is public; the secret key must only be entered into Supabase's protected CAPTCHA settings.
+
+**Deployment warning:** The Turnstile frontend updates are on the `reusable-business-template` draft branch, not `main`. If CAPTCHA is enabled in Supabase before the matching frontend is live, customer chat and staff sign-in on the live site may fail.
 
 ## Security
 - Keep Row Level Security enabled.
