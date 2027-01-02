@@ -365,78 +365,34 @@ async function ssRestoreExistingConversation(){
   }
 }
 let ssChatDrag=null,ssChatMoved=false,ssChatSuppressClick=false;
-function ssMoveLauncher(clientX,clientY){
-  if(!ssChatDrag)return;
-  const dx=clientX-ssChatDrag.startX,dy=clientY-ssChatDrag.startY;
-  if(!ssChatMoved&&Math.hypot(dx,dy)<6)return;
+ssChatLauncher.addEventListener('pointerdown',event=>{
+  if(event.button!==undefined&&event.button!==0)return;
+  const rect=ssChatLauncher.getBoundingClientRect();
+  ssChatDrag={id:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top};
+  ssChatMoved=false;
+  try{ssChatLauncher.setPointerCapture(event.pointerId);}catch(error){}
+});
+ssChatLauncher.addEventListener('pointermove',event=>{
+  if(!ssChatDrag||event.pointerId!==ssChatDrag.id)return;
+  const dx=event.clientX-ssChatDrag.startX,dy=event.clientY-ssChatDrag.startY;
+  if(!ssChatMoved&&Math.hypot(dx,dy)<7)return;
   ssChatMoved=true;
   const rect=ssChatLauncher.getBoundingClientRect();
   const left=Math.max(6,Math.min(window.innerWidth-rect.width-6,ssChatDrag.left+dx));
   const top=Math.max(6,Math.min(window.innerHeight-rect.height-6,ssChatDrag.top+dy));
   ssChatLauncher.style.left=left+'px';ssChatLauncher.style.top=top+'px';
   ssChatLauncher.style.right='auto';ssChatLauncher.style.bottom='auto';
-}
-function ssFinishLauncherDrag(){
-  if(!ssChatDrag)return;
+});
+function ssFinishLauncherDrag(event){
+  if(!ssChatDrag||event.pointerId!==ssChatDrag.id)return;
   if(ssChatMoved){
     try{localStorage.setItem('ssChatLauncherPos',JSON.stringify({left:parseFloat(ssChatLauncher.style.left),top:parseFloat(ssChatLauncher.style.top)}));}catch(error){}
-    ssChatSuppressClick=true;setTimeout(()=>{ssChatSuppressClick=false;},400);
+    ssChatSuppressClick=true;setTimeout(()=>{ssChatSuppressClick=false;},300);
   }
   ssChatDrag=null;
 }
-ssChatLauncher.addEventListener('pointerdown',event=>{
-  if(event.pointerType==='touch')return;
-  if(event.button!==undefined&&event.button!==0)return;
-  const rect=ssChatLauncher.getBoundingClientRect();
-  ssChatDrag={startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top};
-  ssChatMoved=false;
-});
-document.addEventListener('pointermove',event=>{
-  if(!ssChatDrag)return;
-  ssMoveLauncher(event.clientX,event.clientY);
-});
-document.addEventListener('pointerup',ssFinishLauncherDrag);
-document.addEventListener('pointercancel',()=>{ssChatDrag=null;});
-ssChatLauncher.addEventListener('touchstart',event=>{
-  if(!event.touches||!event.touches.length)return;
-  const touch=event.touches[0],rect=ssChatLauncher.getBoundingClientRect();
-  ssChatDrag={startX:touch.clientX,startY:touch.clientY,left:rect.left,top:rect.top};
-  ssChatMoved=false;
-},{passive:true});
-document.addEventListener('touchmove',event=>{
-  if(!ssChatDrag||!event.touches||!event.touches.length)return;
-  const touch=event.touches[0];
-  if(Math.hypot(touch.clientX-ssChatDrag.startX,touch.clientY-ssChatDrag.startY)>=6&&event.cancelable)event.preventDefault();
-  ssMoveLauncher(touch.clientX,touch.clientY);
-},{passive:false});
-document.addEventListener('touchend',ssFinishLauncherDrag,{passive:true});
-document.addEventListener('touchcancel',()=>{ssChatDrag=null;},{passive:true});
-ssChatLauncher.addEventListener('click',event=>{
-  if(ssChatSuppressClick){event.preventDefault();event.stopImmediatePropagation();return;}
-  const panel=document.getElementById('ssChatPanel');
-  panel.hidden=!panel.hidden;
-  if(!panel.hidden){
-    panel.classList.remove('ss-chat-expanded');
-    document.getElementById('ssChatIntro').hidden=false;
-    document.getElementById('ssChatForm').hidden=true;
-    ssChatStatus('Checking for your previous conversation…');
-    ssRestoreExistingConversation().then(restored=>{
-      if(panel.hidden)return;
-      if(!restored){ssChatStatus('Welcome! Enter your details and complete the security check to start.');ssRenderTurnstile();}
-    });
-  }else{
-    panel.classList.remove('ss-chat-expanded');
-  }
-});
-try{
-  const saved=JSON.parse(localStorage.getItem('ssChatLauncherPos')||'null');
-  if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){
-    const rect=ssChatLauncher.getBoundingClientRect();
-    ssChatLauncher.style.left=Math.max(6,Math.min(window.innerWidth-rect.width-6,saved.left))+'px';
-    ssChatLauncher.style.top=Math.max(6,Math.min(window.innerHeight-rect.height-6,saved.top))+'px';
-    ssChatLauncher.style.right='auto';ssChatLauncher.style.bottom='auto';
-  }
-}catch(error){}
+ssChatLauncher.addEventListener('pointerup',ssFinishLauncherDrag);
+ssChatLauncher.addEventListener('pointercancel',ssFinishLauncherDrag);
 document.getElementById('ssChatClose').addEventListener('click',()=>{const panel=document.getElementById('ssChatPanel');panel.hidden=true;panel.classList.remove('ss-chat-expanded');});
 window.addEventListener('resize',ssPositionChatPanel);
 window.addEventListener('load',()=>{if(!document.getElementById('ssChatPanel').hidden){ssPositionChatPanel();ssRenderTurnstile();}});
