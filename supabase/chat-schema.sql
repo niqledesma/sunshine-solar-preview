@@ -56,7 +56,6 @@ drop policy if exists "Customers can start conversations" on public.chat_convers
 create policy "Customers can start conversations" on public.chat_conversations
 for insert to authenticated with check (
   customer_user_id = auth.uid()
-  and not public.chat_is_staff()
 );
 
 drop policy if exists "Staff can update conversations" on public.chat_conversations;
