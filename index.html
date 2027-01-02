@@ -5,6 +5,7 @@
 <meta name="description" content="Explore solar products and energy solutions from Sunshine Solar Power Services. Browse the catalogue and request a quotation.">
 <meta name="theme-color" content="#082b45">
 <title>Sunshine Solar Power Services | Power Your Tomorrow</title>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=ssTurnstileReady" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -23,12 +24,19 @@ footer{background:#061e31;color:#b7cbd5;padding:35px 0}.foot{display:flex;justif
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--navy);color:white;padding:13px 20px;border-radius:12px;font-size:12px;z-index:50;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:850px){.links{display:none;position:absolute;top:78px;left:0;right:0;background:white;padding:20px 25px;box-shadow:var(--shadow);flex-direction:column;align-items:flex-start}.links.show{display:flex}.menu{display:block}.heroGrid{grid-template-columns:1fr}.heroArt{height:310px}.products{grid-template-columns:repeat(2,1fr)}.aboutgrid{gap:30px}.contactgrid{grid-template-columns:1fr}.navin{gap:10px}}
 @media(max-width:600px){.wrap{width:min(100% - 30px,1160px)}.topline .wrap{justify-content:center}.topline span:last-child{display:none}.nav{height:68px}.links{top:68px}.brand{font-size:13px}.sunmark{width:35px;height:35px}.actions .primary{display:none}.hero{padding:55px 0}.heroArt{height:250px}.hero p{font-size:14px}.trustrow{grid-template-columns:1fr;gap:13px}.trustitem small{font-size:10px}section{padding:55px 0}.sectionhead{display:block}.sectionhead p{margin-top:12px}.products,.servicegrid{grid-template-columns:1fr}.product img{height:220px}.aboutgrid{grid-template-columns:1fr}.aboutimg{height:260px}.checks{grid-template-columns:1fr 1fr}.projectin{display:block}.projectin .btn{margin-top:10px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.foot{display:block}.footlinks{margin-top:20px;flex-wrap:wrap}}
-.musicbar{position:fixed;right:18px;bottom:18px;z-index:25;display:flex;align-items:center;gap:10px;background:#082b45;color:#fff;padding:10px 14px;border:1px solid #ffffff22;border-radius:999px;box-shadow:0 10px 30px #00152344;font-size:12px}.musicbar button{border:0;border-radius:50%;width:34px;height:34px;background:#ffc928;color:#082b45;font-weight:800;cursor:pointer}.musicbar span{font-weight:700}.musicbar small{display:block;color:#c5d9e2;font-size:10px}@media(max-width:600px){.musicbar{right:10px;bottom:10px;padding:8px 11px}}\n</style>
+.musicbar{position:fixed;right:18px;bottom:18px;z-index:25;display:flex;align-items:center;gap:10px;background:#082b45;color:#fff;padding:10px 14px;border:1px solid #ffffff22;border-radius:999px;box-shadow:0 10px 30px #00152344;font-size:12px}.musicbar button{border:0;border-radius:50%;width:34px;height:34px;background:#ffc928;color:#082b45;font-weight:800;cursor:pointer}.musicbar span{font-weight:700}.musicbar small{display:block;color:#c5d9e2;font-size:10px}@media(max-width:600px){.musicbar{right:10px;bottom:10px;padding:8px 11px}}\n
+.ss-chat-launcher{position:fixed;right:18px;bottom:82px;z-index:60;background:var(--yellow);color:var(--navy);border:0;border-radius:999px;padding:14px 19px;font-weight:800;box-shadow:0 12px 35px #00152335;cursor:pointer}
+.ss-chat-panel{position:fixed;right:18px;bottom:140px;width:min(360px,calc(100vw - 28px));height:min(520px,calc(100vh - 190px));z-index:61;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 22px 65px #00152340;overflow:hidden;display:flex;flex-direction:column}
+.ss-chat-panel[hidden]{display:none}.ss-chat-head{background:var(--navy);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}.ss-chat-head small{display:block;color:#c5d9e2;font-size:11px;margin-top:4px}.ss-chat-head button{border:0;background:#ffffff20;color:white;border-radius:50%;width:32px;height:32px;font-size:22px}
+.ss-chat-intro{padding:16px;display:grid;gap:12px}.ss-turnstile-wrap{display:grid;gap:7px}.ss-turnstile-wrap small{font-size:11px;color:var(--muted)}.ss-chat-intro p{font-size:13px;color:var(--muted);margin:0}.ss-chat-intro label{display:grid;gap:5px;font-size:11px;font-weight:700}.ss-chat-intro input,.ss-chat-compose input{border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;font-size:13px;width:100%}.ss-chat-intro .btn{width:100%}
+.ss-chat-messages{padding:14px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:9px}.ss-chat-bubble{max-width:85%;padding:10px 12px;border-radius:13px;background:#edf4f6;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.ss-chat-bubble.mine{align-self:flex-end;background:#fff1bd}.ss-chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.ss-chat-compose button{border:0;border-radius:10px;background:var(--navy);color:#fff;padding:0 15px;font-size:18px}.ss-chat-status{font-size:10px;color:var(--muted);padding:0 14px 12px;margin:0}
+@media(max-width:600px){.ss-chat-launcher{right:12px;bottom:72px}.ss-chat-panel{right:10px;bottom:125px}}
+</style>
 </head>
 <body>
 <div class="topline"><div class="wrap"><span>☀ Renewable energy solutions for a brighter tomorrow</span><span>Serving homes and businesses</span></div></div>
 <header class="nav"><div class="wrap navin">
-<a class="brand" href="#home"><span class="sunmark">☀</span><span>SUNSHINE SOLAR<small>POWER SERVICES</small></span></a>
+<a class="brand" href="#home"><span class="sunmark">☀</span><span>SUNSHINE SOLAR POWER SERVICES</span></a>
 <nav class="links" id="navlinks"><a href="#home">Home</a><a href="#products">Products</a><a href="#services">Services</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
 <div class="actions"><button class="btn cartbtn" onclick="openCart()">Quote cart <span class="count" id="cartCount">0</span></button><a class="btn primary" href="#contact">Get a quote ↗</a><button class="menu" aria-label="Toggle navigation" onclick="document.getElementById('navlinks').classList.toggle('show')">☰</button></div>
 </div></header>
@@ -39,14 +47,25 @@ footer{background:#061e31;color:#b7cbd5;padding:35px 0}.foot{display:flex;justif
 <section class="services" id="services"><div class="wrap"><div class="sectionhead"><div><div class="kicker">What we do</div><h2>Energy solutions made clearer.</h2></div><p>From exploring equipment to planning an installation, discover ways Sunshine Solar can support your energy goals.</p></div><div class="servicegrid"><article class="service"><div class="serviceicon">⌂</div><h3>Residential solar</h3><p>Explore solar options for household energy needs, with a solution shaped around your property and usage.</p></article><article class="service"><div class="serviceicon">▦</div><h3>Commercial solar</h3><p>Learn about solar solutions for offices, shops, and other business facilities.</p></article><article class="service"><div class="serviceicon">⚙</div><h3>Installation & support</h3><p>Discuss system assessment, installation, maintenance, and ongoing support with the team.</p></article></div></div></section>
 <section id="about"><div class="wrap aboutgrid"><div class="aboutimg"><img src="https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?auto=format&fit=crop&w=1000&q=85" alt="Solar panels and renewable energy landscape"></div><div class="aboutcopy"><div class="kicker">Get to know us</div><h2>A brighter way to think about energy.</h2><p>Sunshine Solar Power Services helps customers explore solar products and energy solutions for their homes and businesses. Our goal is to make it easier to understand your options and take the next step toward solar.</p><div class="checks"><span>Product guidance</span><span>Tailored quotations</span><span>Home solutions</span><span>Business solutions</span></div><a class="btn dark" href="#contact">Talk to our team ↗</a></div></div></section>
 <section class="projectband" id="projects"><div class="wrap projectin"><div><div class="eyebrow">See what's possible</div><h2>Every project starts with a conversation.</h2><p>Have a property or business in mind? Share your location and energy needs so the team can understand your project. Verified installation photos and case studies can be added here.</p></div><a class="btn primary" href="#contact">Discuss your project ↗</a></div></section>
-<section class="contact" id="contact"><div class="wrap contactgrid"><div class="contactinfo"><div class="kicker">Let's get connected</div><h2>Have a solar project in mind?</h2><p>Tell us what you need. Whether you're browsing products or planning an installation, send an inquiry and the Sunshine Solar team can follow up.</p><div class="infobox"><div class="info"><i>✉</i><span><b>Email</b><br>Company email to be added</span></div><div class="info"><i>☎</i><span><b>Phone / WhatsApp</b><br>Official contact number to be added</span></div><div class="info"><i>⌖</i><span><b>Service areas</b><br>Locations to be confirmed</span></div></div></div>
-<div class="formbox"><h3>Request a quotation</h3><form id="quoteForm"><div class="fields"><div class="field"><label for="name">Full name *</label><input id="name" required placeholder="Your name"></div><div class="field"><label for="phone">Phone number *</label><input id="phone" required placeholder="Your contact number"></div><div class="field"><label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com"></div><div class="field"><label for="location">Location *</label><input id="location" required placeholder="City / province"></div><div class="field"><label for="fulfillment">Preferred fulfillment</label><select id="fulfillment"><option>Not sure yet</option><option>Delivery</option><option>Pickup</option></select></div><div class="field"><label for="type">I'm interested in</label><select id="type"><option>Products in my quote cart</option><option>Residential solar</option><option>Commercial solar</option><option>Installation / maintenance</option><option>General consultation</option></select></div><div class="field full"><label for="message">Project details / questions</label><textarea id="message" placeholder="Tell us about your requirements..."></textarea></div></div><button class="btn primary" type="submit">Submit demo inquiry ↗</button><div class="fine">Prototype only: this form currently demonstrates the submission experience and does not send or store customer information. A secure delivery method will be connected before launch.</div></form></div></div></section>
+<section class="contact" id="contact"><div class="wrap contactgrid"><div class="contactinfo"><div class="kicker">Let's get connected</div><h2>Have a solar project in mind?</h2><p>Tell us what you need. Whether you're browsing products or planning an installation, send an inquiry and the Sunshine Solar team can follow up.</p><div class="infobox"><div class="info"><i>✉</i><span><b>Email</b><br>Email address to be confirmed</span></div><div class="info"><i>☎</i><span><b>Phone / WhatsApp</b><br><a href="tel:+639971050391">0997 105 0391</a> · <a href="https://wa.me/639971050391" target="_blank" rel="noopener">Message on WhatsApp ↗</a></span></div><div class="info"><i>⌖</i><span><b>Service areas</b><br>Davao and Siargao</span></div></div></div>
+<div class="formbox"><h3>Request a quotation</h3><form id="quoteForm"><div class="fields"><div class="field"><label for="name">Full name *</label><input id="name" required placeholder="Your name"></div><div class="field"><label for="phone">Phone number *</label><input id="phone" required placeholder="Your contact number"></div><div class="field"><label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com"></div><div class="field"><label for="location">Location *</label><input id="location" required placeholder="City / province"></div><div class="field"><label for="fulfillment">Preferred fulfillment</label><select id="fulfillment"><option>Not sure yet</option><option>Delivery</option><option>Pickup</option></select></div><div class="field"><label for="type">I'm interested in</label><select id="type"><option>Products in my quote cart</option><option>Residential solar</option><option>Commercial solar</option><option>Installation / maintenance</option><option>General consultation</option></select></div><div class="field full"><label for="message">Project details / questions</label><textarea id="message" placeholder="Tell us about your requirements..."></textarea></div></div><button class="btn primary" type="submit">Send quotation request ↗</button><div class="fine">Your request will be added to the secure Sunshine Solar staff inbox. The team will contact you using the details you provide.</div></form></div></div></section>
 </main>
 <footer><div class="wrap foot"><div><a class="brand" href="#home"><span class="sunmark">☀</span><span>SUNSHINE SOLAR<small>POWER SERVICES</small></span></a><p>Let the sun shine, work for you.</p></div><div class="footlinks"><a href="#products">Products</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a></div><p>© <span id="year"></span> Sunshine Solar Power Services<br>Website concept preview · Not the live company website</p></div></footer>
 <div class="drawerback" id="drawer" onclick="if(event.target===this)closeCart()"><aside class="drawer"><div class="drawhead"><h3>Your quotation cart</h3><button class="x" onclick="closeCart()">×</button></div><p style="font-size:12px;color:#647786;line-height:1.6">Add products you'd like included in a quotation. The company will confirm final pricing and availability.</p><div id="cartItems"></div><button class="btn primary" onclick="checkoutQuote()">Continue to quotation form ↗</button></aside></div>
 <div class="toast" id="toast"></div>
+<!-- Sunshine Solar live chat -->
+<div id="ssChatLauncher" class="ss-chat-launcher" aria-label="Open live chat" role="button" tabindex="0">☏ <span>Chat with us</span></div>
+<section id="ssChatPanel" class="ss-chat-panel" aria-label="Sunshine Solar live chat" hidden>
+  <header class="ss-chat-head"><div><b>Sunshine Solar Support</b><small>Send our team a message</small></div><button id="ssChatClose" type="button" aria-label="Close chat">×</button></header>
+  <div id="ssChatIntro" class="ss-chat-intro"><p>Welcome! Start a conversation with our team.</p><label>Your name<input id="ssChatName" autocomplete="name" maxlength="100" placeholder="Your name"></label><label>Contact number<input id="ssChatPhone" autocomplete="tel" maxlength="40" placeholder="Your phone number"></label><div class="ss-turnstile-wrap"><small>Security check</small><div id="ssTurnstileContainer"></div></div><button id="ssChatStart" class="btn primary" type="button">Start chat</button></div>
+  <div id="ssChatMessages" class="ss-chat-messages" aria-live="polite"></div>
+  <form id="ssChatForm" class="ss-chat-compose" hidden><input id="ssChatText" maxlength="4000" placeholder="Write a message…" aria-label="Message"><button type="submit" aria-label="Send message">➤</button></form>
+  <p id="ssChatStatus" class="ss-chat-status">Messages are sent to the Sunshine Solar team.</p>
+</section>
+
 <audio id="themeSong" src="https://raw.githubusercontent.com/niqledesma/sunshine-solar-preview/main/AUD-20261228-WA0000.mp3" preload="auto" autoplay loop playsinline></audio>
-<div class="musicbar"><button id="musicToggle" type="button" aria-label="Play theme song" onclick="toggleThemeSong()">▶</button><div><span>Sunshine Solar</span><small id="musicStatus">Theme song · Tap to play</small></div></div>
+<div class="musicbar"><button id="musicToggle" type="button" aria-label="Play theme song" onclick="toggleThemeSong()">▶</button><div><span>Sunshine Solar Power Services</span><small id="musicStatus">Theme song · Tap to play</small></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const products=[
 {id:1,name:'Solar Panel',category:'Solar modules',price:'₱—',desc:'High-efficiency solar module options for residential and commercial systems.',img:'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=700&q=80'},
@@ -65,6 +84,94 @@ function openCart(){document.getElementById('drawer').classList.add('open')}func
 function checkoutQuote(){closeCart();document.getElementById('type').value='Products in my quote cart';document.getElementById('message').value='Products requested:\n'+(cart.length?cart.map(p=>p.name+' × '+p.qty).join('\n'):'Please contact me about your products.');document.getElementById('contact').scrollIntoView({behavior:'smooth'})}
 function syncMusicUI(){const a=document.getElementById('themeSong'),b=document.getElementById('musicToggle'),s=document.getElementById('musicStatus');if(!a||!b||!s)return;if(!a.paused){b.textContent='Ⅱ';b.setAttribute('aria-label','Pause theme song');s.textContent='Now playing';}else{b.textContent='▶';b.setAttribute('aria-label','Play theme song');if(s.textContent!=='Audio file unavailable')s.textContent='Theme song · Tap to play';}}function startThemeSong(){const a=document.getElementById('themeSong'),s=document.getElementById('musicStatus');if(!a)return;a.play().then(syncMusicUI).catch(()=>{syncMusicUI();if(a.error){s.textContent='Audio file unavailable';}else{s.textContent='Tap play to start (browser blocked autoplay)';}});}function toggleThemeSong(){const a=document.getElementById('themeSong');if(!a)return;if(a.paused){startThemeSong();}else{a.pause();syncMusicUI();}}const themeAudio=document.getElementById('themeSong');if(themeAudio){themeAudio.addEventListener('play',syncMusicUI);themeAudio.addEventListener('pause',syncMusicUI);themeAudio.addEventListener('error',()=>{document.getElementById('musicStatus').textContent='Audio file unavailable';});window.addEventListener('load',()=>{startThemeSong();});document.addEventListener('click',function firstInteraction(){startThemeSong();document.removeEventListener('click',firstInteraction);},{once:true});}
 function showToast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400)}
-document.getElementById('quoteForm').addEventListener('submit',e=>{e.preventDefault();showToast('Demo only — form delivery will be connected before launch.');});
+document.getElementById('quoteForm').addEventListener('submit',ssSubmitQuote);
 document.getElementById('year').textContent=new Date().getFullYear();renderProducts();updateCart();
+
+// Supabase public configuration. The publishable key is intended for browser use;
+// database access is restricted by the RLS policies in supabase/chat-schema.sql.
+const SS_SUPABASE_URL = 'https://wzmffjpelbduwjiwqwij.supabase.co';
+const SS_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fg3rjyWnlSGOsZrtySKn9w_z8GTLeaK';
+let ssClient = null, ssChatUser = null, ssConversation = null, ssChatChannel = null;
+const SS_TURNSTILE_SITE_KEY = '0x4AAAAAAHNgmW6mYYCHgB3m';
+let ssTurnstileWidgetId = null, ssTurnstileToken = null;
+function ssChatStatus(message){const el=document.getElementById('ssChatStatus');if(el)el.textContent=message;}
+function ssTurnstileReady(){if(!document.getElementById('ssChatPanel').hidden)ssRenderTurnstile();}
+function ssRenderTurnstile(){if(ssTurnstileWidgetId!==null||!window.turnstile)return;const host=document.getElementById('ssTurnstileContainer');if(!host)return;ssTurnstileWidgetId=window.turnstile.render(host,{sitekey:SS_TURNSTILE_SITE_KEY,theme:'light',size:'flexible',callback:token=>{ssTurnstileToken=token;ssChatStatus('Verification complete. You can now start the chat or submit your quotation.');},'expired-callback':()=>{ssTurnstileToken=null;ssChatStatus('Verification expired. Please complete the security check again.');},'error-callback':()=>{ssTurnstileToken=null;ssChatStatus('Security check could not load. Please refresh and try again.');}});}
+function ssResetTurnstile(){ssTurnstileToken=null;if(ssTurnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(ssTurnstileWidgetId);}
+function ssAddBubble(message,mine){const box=document.getElementById('ssChatMessages');const el=document.createElement('div');el.className='ss-chat-bubble'+(mine?' mine':'');el.textContent=message;box.appendChild(el);box.scrollTop=box.scrollHeight;}
+async function ssInitChat(){
+  if(!window.supabase){ssChatStatus('Chat service could not load. Please try WhatsApp instead.');return false;}
+  ssClient=window.supabase.createClient(SS_SUPABASE_URL,SS_SUPABASE_PUBLISHABLE_KEY);
+  let {data:{session}}=await ssClient.auth.getSession();
+  if(!session){if(!ssTurnstileToken){document.getElementById('ssChatPanel').hidden=false;ssRenderTurnstile();ssChatStatus('Please complete the security check, then tap Start chat or submit your quotation again.');return false;}const {data,error}=await ssClient.auth.signInAnonymously({options:{captchaToken:ssTurnstileToken}});if(error){ssResetTurnstile();ssChatStatus('Verification was not accepted. Please complete the security check again.');return false;}session=data.session;ssResetTurnstile();}
+  ssChatUser=session.user;return true;
+}
+async function ssLoadMessages(){
+  if(!ssConversation)return;
+  const {data,error}=await ssClient.from('chat_messages').select('sender_id,body,created_at').eq('conversation_id',ssConversation).order('created_at',{ascending:true}).limit(100);
+  if(error){ssChatStatus('Unable to load messages right now.');return;}
+  const box=document.getElementById('ssChatMessages');box.innerHTML='';
+  (data||[]).forEach(m=>ssAddBubble(m.body,m.sender_id===ssChatUser.id));
+}
+async function ssOpenConversation(id){
+  ssConversation=id;document.getElementById('ssChatIntro').hidden=true;document.getElementById('ssChatForm').hidden=false;
+  await ssLoadMessages();
+  if(ssChatChannel)await ssClient.removeChannel(ssChatChannel);
+  ssChatChannel=ssClient.channel('ss-customer-'+ssConversation).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'conversation_id=eq.'+ssConversation},payload=>{if(payload.new.sender_id!==ssChatUser.id)ssAddBubble(payload.new.body,false);}).subscribe();
+}
+async function ssStartChat(){
+  const name=document.getElementById('ssChatName').value.trim(),phone=document.getElementById('ssChatPhone').value.trim();
+  if(!name||!phone){ssChatStatus('Please enter your name and contact number.');return;}
+  const ok=await ssInitChat();if(!ok)return;
+  const {data:existing,error:lookupError}=await ssClient.from('chat_conversations').select('id').eq('customer_user_id',ssChatUser.id).order('updated_at',{ascending:false}).limit(1);
+  if(lookupError){ssChatStatus('Could not check your previous conversation. Please try again.');return;}
+  if(existing&&existing.length){await ssOpenConversation(existing[0].id);ssChatStatus('Welcome back. Your previous conversation is here.');return;}
+  const {data,error}=await ssClient.from('chat_conversations').insert({customer_user_id:ssChatUser.id,customer_name:name,customer_phone:phone}).select('id').single();
+  if(error){ssChatStatus('Could not start chat. Please try again later.');return;}
+  await ssOpenConversation(data.id);
+  ssChatStatus('You are connected to the Sunshine Solar inbox. Send your message below.');
+  const {error:msgError}=await ssClient.from('chat_messages').insert({conversation_id:ssConversation,sender_id:ssChatUser.id,body:'Hello! I would like to make an inquiry.'});
+  if(msgError)ssChatStatus('Chat opened. You can send your first message below.');
+  await ssLoadMessages();
+}
+async function ssSubmitQuote(event){
+  event.preventDefault();
+  const ok=await ssInitChat();if(!ok)return;
+  const name=document.getElementById('name').value.trim(),phone=document.getElementById('phone').value.trim();
+  const location=document.getElementById('location').value.trim();
+  const details=[
+    'QUOTATION REQUEST',
+    'Name: '+name,'Phone: '+phone,
+    'Email: '+(document.getElementById('email').value.trim()||'Not provided'),
+    'Location: '+location,
+    'Fulfillment: '+document.getElementById('fulfillment').value,
+    'Interested in: '+document.getElementById('type').value,
+    'Products: '+(cart.length?cart.map(p=>p.name+' x '+p.qty).join(', '):'No products selected'),
+    'Details: '+(document.getElementById('message').value.trim()||'No additional details')
+  ].join('\\n');
+  const {data:existing}=await ssClient.from('chat_conversations').select('id').eq('customer_user_id',ssChatUser.id).order('updated_at',{ascending:false}).limit(1);
+  let conversationId=existing&&existing.length?existing[0].id:null;
+  if(!conversationId){
+    const {data,error}=await ssClient.from('chat_conversations').insert({customer_user_id:ssChatUser.id,customer_name:name,customer_phone:phone}).select('id').single();
+    if(error){showToast('Could not submit request. Please try again.');return;}conversationId=data.id;
+  }
+  const {error}=await ssClient.from('chat_messages').insert({conversation_id:conversationId,sender_id:ssChatUser.id,body:details});
+  if(error){showToast('Request not sent. Please try again.');return;}
+  cart=[];updateCart();showToast('Your quotation request has been sent to the team.');
+  document.getElementById('ssChatPanel').hidden=false;
+  await ssOpenConversation(conversationId);
+  ssChatStatus('Your quotation request is in the team inbox.');
+}
+async function ssSendChatMessage(event){
+  event.preventDefault();const input=document.getElementById('ssChatText'),body=input.value.trim();if(!body||!ssConversation)return;
+  input.value='';const {error}=await ssClient.from('chat_messages').insert({conversation_id:ssConversation,sender_id:ssChatUser.id,body});
+  if(error){input.value=body;ssChatStatus('Message not sent. Please try again.');return;}ssAddBubble(body,true);
+}
+document.getElementById('ssChatLauncher').addEventListener('click',()=>{const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden)ssRenderTurnstile();});
+document.getElementById('ssChatLauncher').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden)ssRenderTurnstile();}});
+document.getElementById('ssChatClose').addEventListener('click',()=>document.getElementById('ssChatPanel').hidden=true);
+window.addEventListener('load',()=>{if(!document.getElementById('ssChatPanel').hidden)ssRenderTurnstile();});
+document.getElementById('ssChatStart').addEventListener('click',ssStartChat);
+document.getElementById('ssChatForm').addEventListener('submit',ssSendChatMessage);
+
 </script></body></html>
