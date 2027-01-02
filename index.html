@@ -239,7 +239,7 @@ async function ssSubmitQuote(event){
 async function ssSendChatMessage(event){
   event.preventDefault();const input=document.getElementById('ssChatText'),body=input.value.trim();if(!body||!ssConversation)return;
   input.value='';const {error}=await ssClient.from('chat_messages').insert({conversation_id:ssConversation,sender_id:ssChatUser.id,body});
-  if(error){input.value=body;ssChatStatus('Message not sent: '+error.message);return;}await ssLoadMessages();ssChatStatus('Message sent. This chat will minimize shortly.');setTimeout(()=>{document.getElementById('ssChatPanel').hidden=true;},900);
+  if(error){input.value=body;ssChatStatus('Message not sent: '+error.message);return;}await ssLoadMessages();ssChatStatus('Message sent. You can continue chatting here.');
 }
 // Draggable chat launcher: supports mouse, pen and touch, and remembers its position on this device.
 const ssChatLauncher=document.getElementById('ssChatLauncher');
