@@ -264,8 +264,29 @@ async function ssLoadMessages(){
     else{ssClearFallback();ssFallbackForMessageId=null;}
   }else if(ssCustomerName){ssAddBubble('Hi '+ssCustomerName+'! Welcome to Sunshine Solar. How can we help you today?',false,'welcome-local');}
 }
+function ssFitCustomerPanel(){
+  const panel=document.getElementById('ssChatPanel');
+  if(!panel||panel.hidden||!panel.classList.contains('ss-chat-expanded'))return;
+  const viewport=window.visualViewport;
+  const height=viewport?viewport.height:window.innerHeight;
+  const offsetTop=viewport?viewport.offsetTop:0;
+  panel.style.setProperty('position','fixed','important');
+  panel.style.setProperty('left','50%','important');
+  panel.style.setProperty('right','auto','important');
+  panel.style.setProperty('top',(offsetTop+height/2)+'px','important');
+  panel.style.setProperty('bottom','auto','important');
+  panel.style.setProperty('transform','translate(-50%,-50%)','important');
+  panel.style.setProperty('width','min(520px, calc(100vw - 20px))','important');
+  panel.style.setProperty('height',Math.max(260,Math.min(680,height-20))+'px','important');
+  panel.style.setProperty('max-height',Math.max(260,height-20)+'px','important');
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',ssFitCustomerPanel);
+  window.visualViewport.addEventListener('scroll',ssFitCustomerPanel);
+}
+window.addEventListener('resize',ssFitCustomerPanel);
 async function ssOpenConversation(id){
-  ssConversation=id;const panel=document.getElementById('ssChatPanel');panel.hidden=false;['left','right','top','bottom','width','height','transform'].forEach(prop=>panel.style.removeProperty(prop));panel.classList.add('ss-chat-expanded');
+  ssConversation=id;const panel=document.getElementById('ssChatPanel');panel.hidden=false;['left','right','top','bottom','width','height','transform'].forEach(prop=>panel.style.removeProperty(prop));panel.classList.add('ss-chat-expanded');ssFitCustomerPanel();
   document.getElementById('ssChatIntro').hidden=true;document.getElementById('ssChatForm').hidden=false;
   document.getElementById('ssChatMessages').innerHTML='';
   await ssLoadMessages();
