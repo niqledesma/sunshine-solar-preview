@@ -145,11 +145,28 @@ function ssRenderTurnstile(){if(ssTurnstileWidgetId!==null||!window.turnstile)re
 function ssResetTurnstile(){ssTurnstileToken=null;if(ssTurnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(ssTurnstileWidgetId);}
 function ssAddBubble(message,mine){const box=document.getElementById('ssChatMessages');const el=document.createElement('div');el.className='ss-chat-bubble'+(mine?' mine':'');el.textContent=message;box.appendChild(el);box.scrollTop=box.scrollHeight;}
 async function ssInitChat(){
-  if(!window.supabase){ssChatStatus('Chat service could not load. Please try WhatsApp instead.');return false;}
-  ssClient=window.supabase.createClient(SS_SUPABASE_URL,SS_SUPABASE_PUBLISHABLE_KEY);
-  let {data:{session}}=await ssClient.auth.getSession();
-  if(!session){if(!ssTurnstileToken){document.getElementById('ssChatPanel').hidden=false;ssRenderTurnstile();ssChatStatus('Please complete the security check, then tap Start chat or submit your quotation again.');return false;}const {data,error}=await ssClient.auth.signInAnonymously({options:{captchaToken:ssTurnstileToken}});if(error){ssResetTurnstile();ssChatStatus('Verification was not accepted. Please complete the security check again.');return false;}session=data.session;ssResetTurnstile();}
-  ssChatUser=session.user;return true;
+  try{
+    if(!window.supabase){ssChatStatus('Chat service could not load. Check your internet connection and refresh.');return false;}
+    if(!ssClient)ssClient=window.supabase.createClient(SS_SUPABASE_URL,SS_SUPABASE_PUBLISHABLE_KEY);
+    const {data:sessionData,error:sessionError}=await ssClient.auth.getSession();
+    if(sessionError)throw sessionError;
+    let session=sessionData&&sessionData.session;
+    if(!session){
+      if(!ssTurnstileToken){ssChatStatus('Please complete the security check, then tap Start chat.');ssRenderTurnstile();return false;}
+      const captchaToken=ssTurnstileToken;
+      const {data,error}=await ssClient.auth.signInAnonymously({options:{captchaToken}});
+      if(error){ssResetTurnstile();throw error;}
+      session=data&&data.session;
+      ssResetTurnstile();
+      if(!session)throw new Error('Sign-in completed but no session was returned.');
+    }
+    ssChatUser=session.user;
+    return true;
+  }catch(error){
+    console.error('Sunshine Solar chat authentication failed:',error);
+    ssChatStatus('Could not sign in: '+(error&&error.message?error.message:'Unknown authentication error')+'. Please refresh and try again.');
+    return false;
+  }
 }
 async function ssLoadMessages(){
   if(!ssConversation)return;
@@ -165,19 +182,30 @@ async function ssOpenConversation(id){
   ssChatChannel=ssClient.channel('ss-customer-'+ssConversation).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'conversation_id=eq.'+ssConversation},payload=>{if(payload.new.sender_id!==ssChatUser.id)ssAddBubble(payload.new.body,false);}).subscribe();
 }
 async function ssStartChat(){
+  const button=document.getElementById('ssChatStart');
+  if(button.disabled)return;
   const name=document.getElementById('ssChatName').value.trim(),phone=document.getElementById('ssChatPhone').value.trim();
   if(!name||!phone){ssChatStatus('Please enter your name and contact number.');return;}
-  const ok=await ssInitChat();if(!ok)return;
-  const {data:existing,error:lookupError}=await ssClient.from('chat_conversations').select('id').eq('customer_user_id',ssChatUser.id).order('updated_at',{ascending:false}).limit(1);
-  if(lookupError){ssChatStatus('Could not check your previous conversation. Please try again.');return;}
-  if(existing&&existing.length){await ssOpenConversation(existing[0].id);ssChatStatus('Welcome back. Your previous conversation is here.');return;}
-  const {data,error}=await ssClient.from('chat_conversations').insert({customer_user_id:ssChatUser.id,customer_name:name,customer_phone:phone}).select('id').single();
-  if(error){ssChatStatus('Could not start chat. Please try again later.');return;}
-  await ssOpenConversation(data.id);
-  ssChatStatus('You are connected to the Sunshine Solar inbox. Send your message below.');
-  const {error:msgError}=await ssClient.from('chat_messages').insert({conversation_id:ssConversation,sender_id:ssChatUser.id,body:'Hello! I would like to make an inquiry.'});
-  if(msgError)ssChatStatus('Chat opened. You can send your first message below.');
-  await ssLoadMessages();
+  button.disabled=true;button.textContent='Connecting…';ssChatStatus('Connecting securely. Please wait…');
+  try{
+    const ok=await ssInitChat();if(!ok)return;
+    const {data:existing,error:lookupError}=await ssClient.from('chat_conversations').select('id').eq('customer_user_id',ssChatUser.id).order('updated_at',{ascending:false}).limit(1);
+    if(lookupError)throw new Error('Conversation lookup failed: '+lookupError.message);
+    if(existing&&existing.length){await ssOpenConversation(existing[0].id);ssChatStatus('Welcome back. Your previous conversation is here.');return;}
+    const {data,error}=await ssClient.from('chat_conversations').insert({customer_user_id:ssChatUser.id,customer_name:name,customer_phone:phone}).select('id').single();
+    if(error)throw new Error('Could not save the conversation: '+error.message);
+    if(!data||!data.id)throw new Error('The database did not return a conversation ID.');
+    await ssOpenConversation(data.id);
+    ssChatStatus('You are connected to the Sunshine Solar inbox. Send your message below.');
+    const {error:msgError}=await ssClient.from('chat_messages').insert({conversation_id:ssConversation,sender_id:ssChatUser.id,body:'Hello! I would like to make an inquiry.'});
+    if(msgError)ssChatStatus('Chat opened, but the greeting could not be saved: '+msgError.message+'. You can still send a message below.');
+    await ssLoadMessages();
+  }catch(error){
+    console.error('Sunshine Solar start chat failed:',error);
+    ssChatStatus('Chat could not start: '+(error&&error.message?error.message:'Unknown error')+'. Please try again or contact us on Facebook.');
+  }finally{
+    button.disabled=false;button.textContent='Start chat';
+  }
 }
 async function ssSubmitQuote(event){
   event.preventDefault();
