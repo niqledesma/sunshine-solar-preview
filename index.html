@@ -268,20 +268,25 @@ function ssFitCustomerPanel(){
   const panel=document.getElementById('ssChatPanel');
   if(!panel||panel.hidden||!panel.classList.contains('ss-chat-expanded'))return;
   const viewport=window.visualViewport;
-  const height=viewport?viewport.height:window.innerHeight;
+  const width=viewport?viewport.width:document.documentElement.clientWidth;
+  const height=viewport?viewport.height:document.documentElement.clientHeight;
+  const offsetLeft=viewport?viewport.offsetLeft:0;
   const offsetTop=viewport?viewport.offsetTop:0;
+  const isWide=width>=700;
+  const panelWidth=isWide?Math.min(680,width-48):Math.max(280,width-20);
+  const panelHeight=isWide?Math.min(720,height-48):Math.max(280,height-24);
   panel.style.setProperty('position','fixed','important');
-  panel.style.setProperty('left','50%','important');
+  panel.style.setProperty('inset','auto','important');
+  panel.style.setProperty('left',(offsetLeft+width/2)+'px','important');
   panel.style.setProperty('right','auto','important');
   panel.style.setProperty('top',(offsetTop+height/2)+'px','important');
   panel.style.setProperty('bottom','auto','important');
   panel.style.setProperty('transform','translate(-50%,-50%)','important');
-  const viewportWidth=viewport?viewport.width:window.innerWidth;
-  const panelWidth=Math.min(760,Math.max(300,viewportWidth*0.92));
-  const panelHeight=Math.min(820,Math.max(300,height*0.88));
+  panel.style.setProperty('box-sizing','border-box','important');
   panel.style.setProperty('width',panelWidth+'px','important');
   panel.style.setProperty('height',panelHeight+'px','important');
-  panel.style.setProperty('max-height',panelHeight+'px','important');
+  panel.style.setProperty('max-width',(width-20)+'px','important');
+  panel.style.setProperty('max-height',(height-24)+'px','important');
 }
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize',ssFitCustomerPanel);
