@@ -5,6 +5,7 @@
 <meta name="description" content="Explore solar products and energy solutions from Sunshine Solar Power Services. Browse the catalogue and request a quotation.">
 <meta name="theme-color" content="#082b45">
 <title>Sunshine Solar Power Services | Power Your Tomorrow</title>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -27,7 +28,7 @@ footer{background:#061e31;color:#b7cbd5;padding:35px 0}.foot{display:flex;justif
 .ss-chat-launcher{position:fixed;right:18px;bottom:82px;z-index:60;background:var(--yellow);color:var(--navy);border:0;border-radius:999px;padding:14px 19px;font-weight:800;box-shadow:0 12px 35px #00152335;cursor:pointer}
 .ss-chat-panel{position:fixed;right:18px;bottom:140px;width:min(360px,calc(100vw - 28px));height:min(520px,calc(100vh - 190px));z-index:61;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 22px 65px #00152340;overflow:hidden;display:flex;flex-direction:column}
 .ss-chat-panel[hidden]{display:none}.ss-chat-head{background:var(--navy);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}.ss-chat-head small{display:block;color:#c5d9e2;font-size:11px;margin-top:4px}.ss-chat-head button{border:0;background:#ffffff20;color:white;border-radius:50%;width:32px;height:32px;font-size:22px}
-.ss-chat-intro{padding:16px;display:grid;gap:12px}.ss-chat-intro p{font-size:13px;color:var(--muted);margin:0}.ss-chat-intro label{display:grid;gap:5px;font-size:11px;font-weight:700}.ss-chat-intro input,.ss-chat-compose input{border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;font-size:13px;width:100%}.ss-chat-intro .btn{width:100%}
+.ss-chat-intro{padding:16px;display:grid;gap:12px}.ss-turnstile-wrap{display:grid;gap:7px}.ss-turnstile-wrap small{font-size:11px;color:var(--muted)}.ss-chat-intro p{font-size:13px;color:var(--muted);margin:0}.ss-chat-intro label{display:grid;gap:5px;font-size:11px;font-weight:700}.ss-chat-intro input,.ss-chat-compose input{border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;font-size:13px;width:100%}.ss-chat-intro .btn{width:100%}
 .ss-chat-messages{padding:14px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:9px}.ss-chat-bubble{max-width:85%;padding:10px 12px;border-radius:13px;background:#edf4f6;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.ss-chat-bubble.mine{align-self:flex-end;background:#fff1bd}.ss-chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.ss-chat-compose button{border:0;border-radius:10px;background:var(--navy);color:#fff;padding:0 15px;font-size:18px}.ss-chat-status{font-size:10px;color:var(--muted);padding:0 14px 12px;margin:0}
 @media(max-width:600px){.ss-chat-launcher{right:12px;bottom:72px}.ss-chat-panel{right:10px;bottom:125px}}
 </style>
@@ -56,7 +57,7 @@ footer{background:#061e31;color:#b7cbd5;padding:35px 0}.foot{display:flex;justif
 <div id="ssChatLauncher" class="ss-chat-launcher" aria-label="Open live chat" role="button" tabindex="0">☏ <span>Chat with us</span></div>
 <section id="ssChatPanel" class="ss-chat-panel" aria-label="Sunshine Solar live chat" hidden>
   <header class="ss-chat-head"><div><b>Sunshine Solar Support</b><small>Send our team a message</small></div><button id="ssChatClose" type="button" aria-label="Close chat">×</button></header>
-  <div id="ssChatIntro" class="ss-chat-intro"><p>Welcome! Start a conversation with our team.</p><label>Your name<input id="ssChatName" autocomplete="name" maxlength="100" placeholder="Your name"></label><label>Contact number<input id="ssChatPhone" autocomplete="tel" maxlength="40" placeholder="Your phone number"></label><button id="ssChatStart" class="btn primary" type="button">Start chat</button></div>
+  <div id="ssChatIntro" class="ss-chat-intro"><p>Welcome! Start a conversation with our team.</p><label>Your name<input id="ssChatName" autocomplete="name" maxlength="100" placeholder="Your name"></label><label>Contact number<input id="ssChatPhone" autocomplete="tel" maxlength="40" placeholder="Your phone number"></label><div class="ss-turnstile-wrap"><small>Security check</small><div id="ssTurnstileContainer"></div></div><button id="ssChatStart" class="btn primary" type="button">Start chat</button></div>
   <div id="ssChatMessages" class="ss-chat-messages" aria-live="polite"></div>
   <form id="ssChatForm" class="ss-chat-compose" hidden><input id="ssChatText" maxlength="4000" placeholder="Write a message…" aria-label="Message"><button type="submit" aria-label="Send message">➤</button></form>
   <p id="ssChatStatus" class="ss-chat-status">Messages are sent to the Sunshine Solar team.</p>
@@ -91,13 +92,17 @@ document.getElementById('year').textContent=new Date().getFullYear();renderProdu
 const SS_SUPABASE_URL = 'https://wzmffjpelbduwjiwqwij.supabase.co';
 const SS_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fg3rjyWnlSGOsZrtySKn9w_z8GTLeaK';
 let ssClient = null, ssChatUser = null, ssConversation = null, ssChatChannel = null;
+const SS_TURNSTILE_SITE_KEY = '0x4AAAAAAHNgmW6mYYCHgB3m';
+let ssTurnstileWidgetId = null, ssTurnstileToken = null;
 function ssChatStatus(message){const el=document.getElementById('ssChatStatus');if(el)el.textContent=message;}
+function ssRenderTurnstile(){if(ssTurnstileWidgetId!==null||!window.turnstile)return;const host=document.getElementById('ssTurnstileContainer');if(!host)return;ssTurnstileWidgetId=window.turnstile.render(host,{sitekey:SS_TURNSTILE_SITE_KEY,theme:'light',size:'flexible',callback:token=>{ssTurnstileToken=token;ssChatStatus('Verification complete. You can now start the chat or submit your quotation.');},'expired-callback':()=>{ssTurnstileToken=null;ssChatStatus('Verification expired. Please complete the security check again.');},'error-callback':()=>{ssTurnstileToken=null;ssChatStatus('Security check could not load. Please refresh and try again.');}});}
+function ssResetTurnstile(){ssTurnstileToken=null;if(ssTurnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(ssTurnstileWidgetId);}
 function ssAddBubble(message,mine){const box=document.getElementById('ssChatMessages');const el=document.createElement('div');el.className='ss-chat-bubble'+(mine?' mine':'');el.textContent=message;box.appendChild(el);box.scrollTop=box.scrollHeight;}
 async function ssInitChat(){
   if(!window.supabase){ssChatStatus('Chat service could not load. Please try WhatsApp instead.');return false;}
   ssClient=window.supabase.createClient(SS_SUPABASE_URL,SS_SUPABASE_PUBLISHABLE_KEY);
   let {data:{session}}=await ssClient.auth.getSession();
-  if(!session){const {data,error}=await ssClient.auth.signInAnonymously();if(error){ssChatStatus('Chat is temporarily unavailable. Please contact us on WhatsApp.');return false;}session=data.session;}
+  if(!session){if(!ssTurnstileToken){document.getElementById('ssChatPanel').hidden=false;ssRenderTurnstile();ssChatStatus('Please complete the security check, then tap Start chat or submit your quotation again.');return false;}const {data,error}=await ssClient.auth.signInAnonymously({options:{captchaToken:ssTurnstileToken}});if(error){ssResetTurnstile();ssChatStatus('Verification was not accepted. Please complete the security check again.');return false;}session=data.session;ssResetTurnstile();}
   ssChatUser=session.user;return true;
 }
 async function ssLoadMessages(){
@@ -161,9 +166,10 @@ async function ssSendChatMessage(event){
   input.value='';const {error}=await ssClient.from('chat_messages').insert({conversation_id:ssConversation,sender_id:ssChatUser.id,body});
   if(error){input.value=body;ssChatStatus('Message not sent. Please try again.');return;}ssAddBubble(body,true);
 }
-document.getElementById('ssChatLauncher').addEventListener('click',()=>{document.getElementById('ssChatPanel').hidden=!document.getElementById('ssChatPanel').hidden;});
-document.getElementById('ssChatLauncher').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('ssChatPanel').hidden=!document.getElementById('ssChatPanel').hidden;}});
+document.getElementById('ssChatLauncher').addEventListener('click',()=>{const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden)ssRenderTurnstile();});
+document.getElementById('ssChatLauncher').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden)ssRenderTurnstile();}});
 document.getElementById('ssChatClose').addEventListener('click',()=>document.getElementById('ssChatPanel').hidden=true);
+window.addEventListener('load',()=>{if(!document.getElementById('ssChatPanel').hidden)ssRenderTurnstile();});
 document.getElementById('ssChatStart').addEventListener('click',ssStartChat);
 document.getElementById('ssChatForm').addEventListener('submit',ssSendChatMessage);
 
