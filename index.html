@@ -140,7 +140,7 @@ footer{background:#061e31;color:#b7cbd5;padding:35px 0}.foot{display:flex;justif
 <div class="drawerback" id="drawer" onclick="if(event.target===this)closeCart()"><aside class="drawer"><div class="drawhead"><h3>Your quotation cart</h3><button class="x" onclick="closeCart()">×</button></div><p style="font-size:12px;color:#647786;line-height:1.6">Add products you'd like included in a quotation. The company will confirm final pricing and availability.</p><div id="cartItems"></div><button class="btn primary" onclick="checkoutQuote()">Continue to quotation form ↗</button></aside></div>
 <div class="toast" id="toast"></div>
 <!-- Sunshine Solar live chat -->
-<div id="ssChatLauncher" class="ss-chat-launcher" aria-label="Open live chat" role="button" tabindex="0">☏ <span>Chat with us</span></div>
+<button id="ssChatLauncher" class="ss-chat-launcher" type="button" aria-label="Open live chat">☏ <span>Chat with us</span></button>
 <section id="ssChatPanel" class="ss-chat-panel" aria-label="Sunshine Solar live chat" hidden>
   <header class="ss-chat-head"><div><b>Sunshine Solar Support</b><small>Send our team a message</small></div><button id="ssChatClose" type="button" aria-label="Close chat">×</button></header>
   <div id="ssChatIntro" class="ss-chat-intro"><p>Welcome! Start a conversation with our team.</p><label>Your name<input id="ssChatName" autocomplete="name" maxlength="100" placeholder="Your name"></label><label>Contact number<input id="ssChatPhone" autocomplete="tel" maxlength="40" placeholder="Your phone number"></label><div class="ss-turnstile-wrap"><small>Security check</small><div id="ssTurnstileContainer"></div></div><button id="ssChatStart" class="btn primary" type="button">Start chat</button></div>
@@ -236,7 +236,8 @@ async function ssLoadMessages(){
   const box=document.getElementById('ssChatMessages');
   // Keep already-rendered bubbles in place. Polling/realtime updates only append
   // messages that are new, avoiding the repeated blank/loading flash.
-  (data||[]).forEach(m=>ssAddBubble(m.body,m.sender_id===ssChatUser.id,m.id));
+  if(data&&data.length){(data||[]).forEach(m=>ssAddBubble(m.body,m.sender_id===ssChatUser.id,m.id));}
+  else if(ssCustomerName){ssAddBubble('Hi '+ssCustomerName+'! Welcome to Sunshine Solar. How can we help you today?',false,'welcome-local');}
 }
 async function ssOpenConversation(id){
   ssConversation=id;const panel=document.getElementById('ssChatPanel');panel.hidden=false;['left','right','top','bottom','width','height','transform'].forEach(prop=>panel.style.removeProperty(prop));panel.classList.add('ss-chat-expanded');
@@ -264,8 +265,6 @@ async function ssStartChat(){
     if(!data||!data.id)throw new Error('The database did not return a conversation ID.');ssCustomerName=name;
     await ssOpenConversation(data.id);
     ssChatStatus('You are connected to the Sunshine Solar inbox. Send your message below.');
-    const {error:msgError}=await ssClient.from('chat_messages').insert({conversation_id:ssConversation,sender_id:ssChatUser.id,body:'Hello! I would like to make an inquiry.'});
-    if(msgError)ssChatStatus('Chat opened, but the greeting could not be saved: '+msgError.message+'. You can still send a message below.');
     await ssLoadMessages();
   }catch(error){
     console.error('Sunshine Solar start chat failed:',error);
@@ -310,65 +309,47 @@ async function ssSendChatMessage(event){
   if(error){input.value=body;ssChatStatus('Message not sent: '+error.message);return;}
   await ssLoadMessages();ssChatStatus('Sent. You can continue chatting here.');
 }
-// Draggable chat launcher: supports mouse, pen and touch, and remembers its position on this device.
+// Simple, reliable chat launcher. Keep the launcher fixed and the open panel centered.
 const ssChatLauncher=document.getElementById('ssChatLauncher');
-let ssDrag=null,ssDragged=false,ssSuppressClick=false;
 function ssPositionChatPanel(){
   const panel=document.getElementById('ssChatPanel');
   if(!panel||panel.hidden||panel.classList.contains('ss-chat-expanded'))return;
-  const button=ssChatLauncher.getBoundingClientRect();
-  const width=Math.min(380,window.innerWidth-20);
-  panel.style.setProperty('width',width+'px','important');
-  panel.style.setProperty('height',Math.min(540,window.innerHeight-20)+'px','important');
-  const height=panel.getBoundingClientRect().height||Math.min(540,window.innerHeight-20);
-  const left=Math.max(10,Math.min(window.innerWidth-width-10,button.left));
-  let top=button.top-height-14;
-  if(top<10)top=Math.min(window.innerHeight-height-10,button.bottom+14);
-  top=Math.max(10,Math.min(window.innerHeight-height-10,top));
-  panel.style.setProperty('left',left+'px','important');
-  panel.style.setProperty('top',top+'px','important');
-  panel.style.setProperty('right','auto','important');
-  panel.style.setProperty('bottom','auto','important');
+  panel.style.removeProperty('left');
+  panel.style.removeProperty('top');
+  panel.style.removeProperty('right');
+  panel.style.removeProperty('bottom');
 }
-function ssPlaceChatLauncher(x,y){
-  const rect=ssChatLauncher.getBoundingClientRect();
-  const left=Math.max(8,Math.min(window.innerWidth-rect.width-8,x));
-  const top=Math.max(8,Math.min(window.innerHeight-rect.height-8,y));
-  ssChatLauncher.style.setProperty('left',left+'px','important');
-  ssChatLauncher.style.setProperty('top',top+'px','important');
-  ssChatLauncher.style.setProperty('right','auto','important');
-  ssChatLauncher.style.setProperty('bottom','auto','important');
-  ssPositionChatPanel();
-}
-try{const saved=JSON.parse(localStorage.getItem('ssChatLauncherPosition')||'null');if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){ssPlaceChatLauncher(saved.x,saved.y);}}catch(e){}
-ssChatLauncher.addEventListener('pointerdown',e=>{
-  if(e.button!==undefined&&e.button!==0)return;
-  const rect=ssChatLauncher.getBoundingClientRect();
-  ssDrag={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top};
-  ssDragged=false;
-  ssChatLauncher.setPointerCapture(e.pointerId);
-});
-ssChatLauncher.addEventListener('pointermove',e=>{
-  if(!ssDrag||e.pointerId!==ssDrag.pointerId)return;
-  const dx=e.clientX-ssDrag.startX,dy=e.clientY-ssDrag.startY;
-  if(!ssDragged&&Math.hypot(dx,dy)<7)return;
-  ssDragged=true;
-  ssPlaceChatLauncher(ssDrag.left+dx,ssDrag.top+dy);
-});
-function ssFinishChatDrag(e){
-  if(!ssDrag||e.pointerId!==ssDrag.pointerId)return;
-  if(ssDragged){
-    const rect=ssChatLauncher.getBoundingClientRect();
-    try{localStorage.setItem('ssChatLauncherPosition',JSON.stringify({x:rect.left,y:rect.top}));}catch(err){}
-    ssSuppressClick=true;
-    setTimeout(()=>{ssSuppressClick=false;},250);
+async function ssRestoreExistingConversation(){
+  try{
+    if(!window.supabase)return false;
+    if(!ssClient)ssClient=window.supabase.createClient(SS_SUPABASE_URL,SS_SUPABASE_PUBLISHABLE_KEY);
+    const {data,error}=await ssClient.auth.getSession();
+    if(error||!data||!data.session)return false;
+    ssChatUser=data.session.user;
+    const {data:rows,error:lookupError}=await ssClient.from('chat_conversations').select('id,customer_name,customer_phone').eq('customer_user_id',ssChatUser.id).order('updated_at',{ascending:false}).limit(1);
+    if(lookupError||!rows||!rows.length)return false;
+    ssCustomerName=rows[0].customer_name||'';
+    document.getElementById('ssChatName').value=ssCustomerName;
+    document.getElementById('ssChatPhone').value=rows[0].customer_phone||'';
+    await ssOpenConversation(rows[0].id);
+    ssChatStatus('Welcome back. Your conversation has been restored.');
+    return true;
+  }catch(error){
+    console.warn('Could not restore previous customer chat:',error);
+    return false;
   }
-  ssDrag=null;
 }
-ssChatLauncher.addEventListener('pointerup',ssFinishChatDrag);
-ssChatLauncher.addEventListener('pointercancel',ssFinishChatDrag);
-ssChatLauncher.addEventListener('click',e=>{if(ssSuppressClick){e.preventDefault();e.stopImmediatePropagation();return;}const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden){ssPositionChatPanel();ssRenderTurnstile();}else{panel.classList.remove('ss-chat-expanded');}});
-document.getElementById('ssChatLauncher').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden){ssPositionChatPanel();ssRenderTurnstile();}else{panel.classList.remove('ss-chat-expanded');}}});
+ssChatLauncher.addEventListener('click',async()=>{
+  const panel=document.getElementById('ssChatPanel');
+  panel.hidden=!panel.hidden;
+  if(!panel.hidden){
+    ssPositionChatPanel();
+    const restored=await ssRestoreExistingConversation();
+    if(!restored)ssRenderTurnstile();
+  }else{
+    panel.classList.remove('ss-chat-expanded');
+  }
+});
 document.getElementById('ssChatClose').addEventListener('click',()=>{const panel=document.getElementById('ssChatPanel');panel.hidden=true;panel.classList.remove('ss-chat-expanded');});
 window.addEventListener('resize',ssPositionChatPanel);
 window.addEventListener('load',()=>{if(!document.getElementById('ssChatPanel').hidden){ssPositionChatPanel();ssRenderTurnstile();}});
