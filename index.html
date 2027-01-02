@@ -37,6 +37,10 @@ footer{background:#061e31;color:#b7cbd5;padding:35px 0}.foot{display:flex;justif
 
 /* FINAL CHAT BUTTON OVERRIDE: keep the chat launcher prominent and independent of music */
 #ssChatLauncher{
+  touch-action:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  cursor:grab!important;
   position:fixed!important;
   left:20px!important;
   right:auto!important;
@@ -67,6 +71,7 @@ footer{background:#061e31;color:#b7cbd5;padding:35px 0}.foot{display:flex;justif
 }
 #ssChatLauncher:before{content:"";display:block!important;width:11px;height:11px;flex:0 0 11px;border-radius:50%;background:#16834a;box-shadow:0 0 0 4px rgba(22,131,74,.14)}
 #ssChatLauncher:hover{transform:translateY(-2px)!important}
+#ssChatLauncher:active{cursor:grabbing!important}
 #ssChatPanel{left:20px!important;right:auto!important;bottom:104px!important;z-index:99998!important}
 .musicbar,.music-player,#musicPlayer,#musicControls,[data-music-controls]{display:none!important}
 @media(max-width:600px){
@@ -85,11 +90,11 @@ footer{background:#061e31;color:#b7cbd5;padding:35px 0}.foot{display:flex;justif
 <main>
 <section class="hero" id="home"><div class="wrap heroGrid"><div><div class="eyebrow">Brighter Tomorrow, Powered by Sunshine!</div><h1>Want to save on your <span style="color:var(--yellow)">electric bill?</span></h1><p>Explore hybrid grid-tied solar packages with battery backup and emergency power supply. Reduce your dependence on the utility grid with a system designed around your energy needs.</p><div class="heroBtns"><a class="btn primary" href="#products">Explore products ↗</a><a class="btn outline" href="#contact">Request a quotation</a></div></div><div class="heroArt"><img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1100&q=85" alt="Solar panels under a bright sky"><div class="artlabel">Hybrid grid-tied solar packages<small>With battery · Emergency power supply</small></div></div></div></section>
 <div class="trust"><div class="wrap trustrow"><div class="trustitem"><div class="trusticon">☀</div><div><b>Solar solutions</b><small>Explore products and services</small></div></div><div class="trustitem"><div class="trusticon">⌂</div><div><b>For homes & businesses</b><small>Solutions for different needs</small></div></div><div class="trustitem"><div class="trusticon">✓</div><div><b>Personalized quotations</b><small>Tell us what you're looking for</small></div></div></div></div>
-<section id="products"><div class="wrap"><div class="sectionhead"><div><div class="kicker">Explore the catalogue</div><h2>Choose your solar package.</h2></div><p>Package details and prices are based on information supplied by Sunshine Solar Power Engineering Services. All listed prices are VAT exclusive.</p></div><div class="products" id="productGrid"></div><div class="note"><b>Important:</b> Net metering processing & provisional are not included. Final system suitability, site conditions, inclusions and availability must be confirmed directly with the company.</div></div></section>
+<section id="products"><div class="wrap"><div class="sectionhead"><div><div class="kicker">Explore the catalogue</div><h2>Choose your solar package.</h2></div><p>Package details and prices are based on information supplied by Sunshine Solar Power Engineering Services. All listed prices are VAT exclusive.</p></div><div class="products" id="productGrid"></div><div class="note"><b>Important:</b> Net metering processing & provisional are not included. Catalogue photos are illustrative and may not show the exact equipment supplied. Final system suitability, site conditions, inclusions and availability must be confirmed directly with the company.</div></div></section>
 <section class="services" id="services"><div class="wrap"><div class="sectionhead"><div><div class="kicker">What we do</div><h2>Reliable, sustainable solutions.</h2></div><p>Solar solutions for homes, businesses and industrial applications.</p></div><div class="servicegrid"><article class="service"><div class="serviceicon">☀</div><h3>Solar panel installation</h3><p>Installation of solar panel systems for suitable properties.</p></article><article class="service"><div class="serviceicon">⚙</div><h3>Solar systems & equipment</h3><p>Solar pump systems, hybrid and off-grid solar systems, and solar inverter installation.</p></article><article class="service"><div class="serviceicon">✓</div><h3>Battery & system support</h3><p>Battery and protection-device installation, solar system maintenance and troubleshooting.</p></article></div></div></section>
 <section id="about"><div class="wrap aboutgrid"><div class="aboutimg"><img src="https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?auto=format&fit=crop&w=1000&q=85" alt="Solar panels and renewable energy landscape"></div><div class="aboutcopy"><div class="kicker">Get to know us</div><h2>A brighter way to think about energy.</h2><p>Sunshine Solar Power Engineering Services provides solar solutions for homes, businesses and industries, helping customers explore reliable and sustainable ways to use solar energy.</p><div class="checks"><span>Product guidance</span><span>Tailored quotations</span><span>Home solutions</span><span>Business solutions</span></div><a class="btn dark" href="#contact">Talk to our team ↗</a></div></div></section>
 <section class="projectband" id="projects"><div class="wrap projectin"><div><div class="eyebrow">See what's possible</div><h2>Every project starts with a conversation.</h2><p>Have a property or business in mind? Share your location and energy needs so the team can understand your project. Verified installation photos and case studies can be added here.</p></div><a class="btn primary" href="#contact">Discuss your project ↗</a></div></section>
-<section class="contact" id="contact"><div class="wrap contactgrid"><div class="contactinfo"><div class="kicker">Let's get connected</div><h2>Have a solar project in mind?</h2><p>Tell us what you need. Whether you're browsing products or planning an installation, send an inquiry and the Sunshine Solar team can follow up.</p><div class="infobox"><div class="info"><i>☎</i><span><b>Call us</b><br><a href="tel:+639603814458">0960 381 4458</a><br><a href="tel:+639228690042">0922 869 0042</a></span></div><div class="info"><i>⌖</i><span><b>Location</b><br>Mampising, Tagnanan, Mabini, Davao de Oro</span></div><div class="info"><i>f</i><span><b>Facebook</b><br><a href="https://www.facebook.com/sunshinesolarpowerservices" target="_blank" rel="noopener noreferrer">Sunshine Solar Power Engineering Services ↗</a></span></div></div></div>
+<section class="contact" id="contact"><div class="wrap contactgrid"><div class="contactinfo"><div class="kicker">Let's get connected</div><h2>Have a solar project in mind?</h2><p>Tell us what you need. Whether you're browsing products or planning an installation, send an inquiry and the Sunshine Solar team can follow up.</p><div class="infobox"><div class="info"><i>☎</i><span><b>Call us</b><br><a href="tel:+639603814458">0960 381 4458</a><br><a href="tel:+639228690042">0922 869 0042</a></span></div><div class="info"><i>⌖</i><span><b>Location</b><br>Mampising, Tagnanan, Mabini, Davao de Oro</span></div><div class="info"><i>f</i><span><b>Facebook</b><br><a href="https://www.facebook.com/sunshinesolarpowerservices" target="_blank" rel="noopener noreferrer">Sunshine Solar Power Engineering Services ↗</a><br><a class="btn outline" style="margin-top:10px" href="https://www.facebook.com/sunshinesolarpowerservices" target="_blank" rel="noopener noreferrer">Message us on Facebook ↗</a></span></div></div></div>
 <div class="formbox"><h3>Request a quotation</h3><form id="quoteForm"><div class="fields"><div class="field"><label for="name">Full name *</label><input id="name" required placeholder="Your name"></div><div class="field"><label for="phone">Phone number *</label><input id="phone" required placeholder="Your contact number"></div><div class="field"><label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com"></div><div class="field"><label for="location">Location *</label><input id="location" required placeholder="City / province"></div><div class="field"><label for="fulfillment">Preferred fulfillment</label><select id="fulfillment"><option>Not sure yet</option><option>Delivery</option><option>Pickup</option></select></div><div class="field"><label for="type">I'm interested in</label><select id="type"><option>Products in my quote cart</option><option>Residential solar</option><option>Commercial solar</option><option>Installation / maintenance</option><option>General consultation</option></select></div><div class="field full"><label for="message">Project details / questions</label><textarea id="message" placeholder="Tell us about your requirements..."></textarea></div></div><button class="btn primary" type="submit">Send quotation request ↗</button><div class="fine">Your request will be added to the secure Sunshine Solar staff inbox. The team will contact you using the details you provide.</div></form></div></div></section>
 </main>
 <footer><div class="wrap foot"><div><a class="brand" href="#home"><span class="sunmark">☀</span><span>SUNSHINE SOLAR<small>POWER ENGINEERING SERVICES</small></span></a><p>Let the sun shine, work for you.</p></div><div class="footlinks"><a href="#products">Products</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a></div><p>© <span id="year"></span> Sunshine Solar Power Engineering Services<br>Website concept preview · Not the live company website</p></div></footer>
@@ -210,6 +215,23 @@ async function ssSendChatMessage(event){
 // Draggable chat launcher: supports mouse, pen and touch, and remembers its position on this device.
 const ssChatLauncher=document.getElementById('ssChatLauncher');
 let ssDrag=null,ssDragged=false,ssSuppressClick=false;
+function ssPositionChatPanel(){
+  const panel=document.getElementById('ssChatPanel');
+  if(!panel||panel.hidden)return;
+  const button=ssChatLauncher.getBoundingClientRect();
+  const width=Math.min(380,window.innerWidth-20);
+  panel.style.setProperty('width',width+'px','important');
+  panel.style.setProperty('height',Math.min(540,window.innerHeight-20)+'px','important');
+  const height=panel.getBoundingClientRect().height||Math.min(540,window.innerHeight-20);
+  const left=Math.max(10,Math.min(window.innerWidth-width-10,button.left));
+  let top=button.top-height-14;
+  if(top<10)top=Math.min(window.innerHeight-height-10,button.bottom+14);
+  top=Math.max(10,Math.min(window.innerHeight-height-10,top));
+  panel.style.setProperty('left',left+'px','important');
+  panel.style.setProperty('top',top+'px','important');
+  panel.style.setProperty('right','auto','important');
+  panel.style.setProperty('bottom','auto','important');
+}
 function ssPlaceChatLauncher(x,y){
   const rect=ssChatLauncher.getBoundingClientRect();
   const left=Math.max(8,Math.min(window.innerWidth-rect.width-8,x));
@@ -218,6 +240,7 @@ function ssPlaceChatLauncher(x,y){
   ssChatLauncher.style.setProperty('top',top+'px','important');
   ssChatLauncher.style.setProperty('right','auto','important');
   ssChatLauncher.style.setProperty('bottom','auto','important');
+  ssPositionChatPanel();
 }
 try{const saved=JSON.parse(localStorage.getItem('ssChatLauncherPosition')||'null');if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){ssPlaceChatLauncher(saved.x,saved.y);}}catch(e){}
 ssChatLauncher.addEventListener('pointerdown',e=>{
@@ -246,10 +269,11 @@ function ssFinishChatDrag(e){
 }
 ssChatLauncher.addEventListener('pointerup',ssFinishChatDrag);
 ssChatLauncher.addEventListener('pointercancel',ssFinishChatDrag);
-ssChatLauncher.addEventListener('click',e=>{if(ssSuppressClick){e.preventDefault();e.stopImmediatePropagation();return;}const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden)ssRenderTurnstile();});
-document.getElementById('ssChatLauncher').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden)ssRenderTurnstile();}});
+ssChatLauncher.addEventListener('click',e=>{if(ssSuppressClick){e.preventDefault();e.stopImmediatePropagation();return;}const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden){ssPositionChatPanel();ssRenderTurnstile();}});
+document.getElementById('ssChatLauncher').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const panel=document.getElementById('ssChatPanel');panel.hidden=!panel.hidden;if(!panel.hidden){ssPositionChatPanel();ssRenderTurnstile();}}});
 document.getElementById('ssChatClose').addEventListener('click',()=>document.getElementById('ssChatPanel').hidden=true);
-window.addEventListener('load',()=>{if(!document.getElementById('ssChatPanel').hidden)ssRenderTurnstile();});
+window.addEventListener('resize',ssPositionChatPanel);
+window.addEventListener('load',()=>{if(!document.getElementById('ssChatPanel').hidden){ssPositionChatPanel();ssRenderTurnstile();}});
 document.getElementById('ssChatStart').addEventListener('click',ssStartChat);
 document.getElementById('ssChatForm').addEventListener('submit',ssSendChatMessage);
 
