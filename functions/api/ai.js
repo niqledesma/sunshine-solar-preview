@@ -14,8 +14,16 @@ export async function onRequestPost({ request, env }) {
         max_output_tokens: 450
       })
     });
-    const data = await response.json();
-    if (!response.ok) return Response.json({ error: "The AI service could not answer right now. Please try again later." }, { status: 502 });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const upstreamStatus = response.status;
+      const upstreamCode = data?.error?.code || data?.error?.type || "unknown_error";
+      const upstreamMessage = typeof data?.error?.message === "string" ? data.error.message.slice(0, 240) : "No details returned by the API.";
+      console.error("OpenAI API request failed", { status: upstreamStatus, code: upstreamCode, message: upstreamMessage });
+      return Response.json({
+        error: `OpenAI API error (HTTP ${upstreamStatus}, ${upstreamCode}): ${upstreamMessage}`
+      }, { status: 502 });
+    }
     const reply = (data.output || []).flatMap(item => item.content || []).filter(item => item.type === "output_text").map(item => item.text).join("\n").trim();
     return Response.json({ reply: reply || "I couldn't prepare an answer. Please contact our team through Chat With Us." });
   } catch (_) {
